@@ -108,7 +108,7 @@ and the $3$-block certificate yields $\betaIC(R^-) \ge \frac{784}{237} \approx 3
 
 \begin{theorem}[Exact Zero Primal--Dual Gap on the $4$-Cut Cone]
 \label{thm:primal-zero-gap}
-There exists an explicit $\Aut(R^-)$-invariant rational polymatroid $h^* \in \frac{1}{4434}\ZZ_{\ge 0}^{186}$ (printed in full in Appendix~\ref{app:certs}) satisfying all $1024$ symmetry constraints, unit bounds $h^*(\{v\}) \le 1$, sight equalities $h^*(\{v\} \cup N^-(v)) = h^*(N^-(v))$, all $10$ elemental monotonicity inequalities, all $11{,}520$ elemental submodularity inequalities, and exact equality $L_k(h^*) = 0$ on all four non-Shannon lemmas $L_1, L_2, L_3, L_4$ of Theorem~\ref{thm:Rminus-4block}, with $h^*(V) = \frac{29672}{4434} = \frac{14836}{2217}$. Hence $\frac{14836}{2217}$ is the exact sharp optimum of the $4$-cut cone $\Gamma_{10}^{\Aut} \cap \{L_1, L_2, L_3, L_4 \le 0\}$ (verified in Lean~4.36.0). Furthermore, exact rational LP evaluation of the full $4$-block Copy-Lemma cone $\mathcal{C}(B_1,B_2,B_3,B_4) \subseteq \Gamma_{10}^{\Aut} \cap \{L_1,L_2,L_3,L_4 \le 0\}$ in Table~\ref{tab:ablation} attains the identical optimum $\frac{14836}{2217}$, confirming that these four cuts already capture the full strength of all four Copy-Lemma blocks.
+There exists an explicit $\Aut(R^-)$-invariant rational polymatroid $h^* \in \frac{1}{4434}\ZZ_{\ge 0}^{186}$ (printed in full in Appendix~\ref{app:certs}) satisfying all $1024$ symmetry constraints, unit bounds $h^*(\{v\}) \le 1$, sight equalities $h^*(\{v\} \cup N^-(v)) = h^*(N^-(v))$, all $10$ elemental monotonicity inequalities, all $11{,}520$ elemental submodularity inequalities, and exact equality $L_k(h^*) = 0$ on all four non-Shannon lemmas $L_1, L_2, L_3, L_4$ of Theorem~\ref{thm:Rminus-4block}, with $h^*(V) = \frac{29672}{4434} = \frac{14836}{2217}$. Hence $\frac{14836}{2217}$ is the exact sharp optimum of the $4$-cut cone $\Gamma_{10}^{\Aut} \cap \{L_1, L_2, L_3, L_4 \le 0\}$ (kernel-verified in Lean~4.36.0). Solver evaluation of the full $4$-block Copy-Lemma LP in Table~\ref{tab:ablation} returns the matching rationalized optimum $\frac{14836}{2217}$, indicating that these four cuts already saturate the $4$-block cone.
 \end{theorem}
 
 \begin{theorem}[Compact Single-Block Certificate on $R^L$]
@@ -324,7 +324,7 @@ $R^L$ $1$-Ing.\ Master & $\frac{27}{4}$ ($1$ cond.\ Ingleton) & $10$ & --- & $58
 \section{Anti-Greedy Coupling Synergy, 16-Subset Ablation Lattice, and Exact Zero Primal--Dual Gap}
 \label{sec:ablation}
 
-To understand how the four blocks $\{1a, 1b, 1c, \texttt{orb12}\}$ interact on $R^-$, we solved the exact rational optimum of the base $\Aut(R^-)$-orbit cone augmented by every one of the $2^4 = 16$ subsets $S \subseteq \{1a, 1b, 1c, \texttt{orb12}\}$ (retaining \emph{all} Copy-Lemma constraints of each block in $S$, not merely our four single cuts). Table~\ref{tab:ablation} displays the complete exact rational ablation lattice.
+To understand how the four blocks $\{1a, 1b, 1c, \texttt{orb12}\}$ interact on $R^-$, we evaluated the base $\Aut(R^-)$-orbit LP augmented by every one of the $2^4 = 16$ subsets $S \subseteq \{1a, 1b, 1c, \texttt{orb12}\}$ (retaining all Copy-Lemma constraints of each block in $S$) using \texttt{highs-ipm} with crossover and exact rational reconstruction; Table~\ref{tab:ablation} displays the resulting $16$-subset ablation lattice (where the $3$-block bound $\frac{1586}{237}$, the $4$-block bound $\frac{14836}{2217}$, and the $4$-cut primal witness $h^*$ are additionally kernel-verified in Lean~4.36.0).
 
 \begin{table}[ht]
 \centering
@@ -392,12 +392,12 @@ Geometrically, this reveals a higher-dimensional \emph{optimal face degeneracy} 
 
 \subsection{Exact Single-Ingleton Linear Collapse (Proof of Theorem~\ref{thm:ingleton-collapse})}
 
-A linear guessing strategy (or linear index code) over a finite field induces a vector-space polymatroid $h(A) = \dim(\sum_{v \in A} W_v)$, which satisfies Ingleton's inequality~\cite{ingleton1971representation} on every four-tuple of subsets $(A,B,C,D)$:
+A linear guessing strategy (or linear index code) over a finite field $\mathbb{F}_q$ induces subspaces $(W_v)_{v \in V}$ inside $\mathbb{F}_q^d$ with representable polymatroid $h(A) = \frac{1}{t}\dim(\sum_{v \in A} W_v)$. Applying the direct-sum product construction of Proposition~\ref{prop:symmetrization}(i) to these subspaces---setting $\widetilde{W}_v := \bigoplus_{g \in \Aut(G)} W_{g(v)} \le (\mathbb{F}_q^d)^{|\Aut(G)|}$ and normalizing by $|\Aut(G)|\,t$---produces an $\Aut(G)$-invariant polymatroid $\tilde{h}(A) = \frac{1}{|\Aut(G)|}\sum_{g \in \Aut(G)} h(g(A))$ that remains \emph{linearly representable} over $\mathbb{F}_q$ (since representable polymatroids are closed under direct sums and positive rational scaling) and therefore satisfies Ingleton's inequality~\cite{ingleton1971representation} on every four-tuple of subsets $(A,B,C,D)$:
 \begin{align*}
   h(A) + h(B) + h(C \cup D) &+ h(A \cup B \cup C) + h(A \cup B \cup D) \\
   &\le\; h(A \cup B) + h(A \cup C) + h(A \cup D) + h(B \cup C) + h(B \cup D).
 \end{align*}
-Collapsing the entire linear cone on $R^-$ from $\frac{114}{17}$ down to its exact fractional clique cover lower bound $\frac{20}{3}$ requires only a single Ingleton instance. Choosing
+While Baber et al.~\cite{baber2017graph} already observed that Ingleton-type constraints determine the linear guessing numbers of $R^-$ and $R^L$, we show here that collapsing the entire linear cone on $R^-$ from $\frac{114}{17}$ down to $\frac{20}{3}$ requires only a \emph{single} explicit singleton conditional Ingleton instance. Choosing
 \[
   A = \{2\} \cup E^-,\quad B = \{6\} \cup E^-,\quad C = \{1\} \cup E^-,\quad D = \{7\} \cup E^-,
   \qquad E^- = \{3,4,5,8,9,10\},
