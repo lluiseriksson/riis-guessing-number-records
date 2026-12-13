@@ -1,0 +1,558 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black,unicode]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\gn}{\mathrm{gn}}
+\newcommand{\gnlin}{\mathrm{gn}_{\mathrm{lin}}}
+\newcommand{\betaIC}{\beta_{\mathrm{IC}}}
+\newcommand{\Aut}{\mathrm{Aut}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+
+\title{\textbf{A New Upper Bound on the Guessing Number of $R^-$ via\\
+Block-Decomposed Non-Shannon Certificates and\\
+Anti-Greedy Copy-Lemma Coupling}}
+
+\author{Lluis Eriksson\\
+\small Independent Researcher, \texttt{AIRR.SCIENCE}\\
+\small \url{https://github.com/lluiseriksson/riis-guessing-number-records}}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Among all undirected graphs on at most ten vertices, Riis's $10$-vertex graph $R^-$ is the unique smallest undirected graph whose asymptotic guessing number $\gn(R^-)$---and, equivalently, whose asymptotic index coding broadcast rate $\betaIC(R^-) = 10 - \gn(R^-)$---remains unknown. The best previously known upper bound is $\gn(R^-) \le \frac{1847}{276} \approx 6.692029$ due to G\"urp\i nar (\emph{Kybernetika}, 2024), improving upon the $214$-inequality Dougherty--Freiling--Zeger bound $\frac{59767}{8929} \approx 6.693583$ of Baber et al.\ (\emph{IEEE Trans.\ Inf.\ Theory}, 2017) and the Shannon bound $\frac{114}{17} \approx 6.705882$.
+
+Using a block-decomposed Benders separation architecture over the $\Aut(R^-)$-symmetrized entropy cone, we establish the strictly tighter upper bound
+\[
+  \gn(R^-) \le \frac{14836}{2217} \approx 6.6919260262 < \frac{1847}{276},
+  \qquad
+  \betaIC(R^-) \ge \frac{7334}{2217} \approx 3.3080739738 > \frac{913}{276},
+\]
+an exact improvement of $\frac{7}{67988} \approx 1.0296 \times 10^{-4}$, certified by four explicit, sparse, integer-coefficient non-Shannon lemmas ($90$ elementary submodularity inequalities and $7$ conditional-independence equalities across all four blocks combined) coupled by a $158$-term exact integer Farkas certificate on the $186$-orbit base cone. We accompany this dual proof with an explicit rational primal polymatroid $h^* \in \frac{1}{4434}\ZZ_{\ge 0}^{186}$ satisfying all base, sight, symmetry, and non-Shannon constraints with exact zero primal--dual gap, proving that $\frac{14836}{2217}$ is the sharp optimum of the $4$-block cone.
+
+A complete exact $2^4 = 16$-subset ablation reveals an \emph{anti-greedy coupling phenomenon}: our new $13$-variable block (\texttt{orb12}, yielding an $8$-term non-Shannon lemma) is by far the weakest of the four blocks individually ($\frac{248}{37} \approx 6.702703$), yet substituting it for G\"urp\i nar's second block already breaks the record at the same $3$-block budget ($\gn(R^-) \le \frac{1586}{237} \approx 6.691983$), and coupling all four blocks exhibits strict four-way synergy. We further isolate a single $14$-variable $3$-step block achieving $\frac{2242}{335} \approx 6.692537$ alone.
+
+For Riis's directed ``Luthor'' graph $R^L$, we prove that G\"urp\i nar's second Copy-Lemma block is redundant by exhibiting a compact $109$-term single-block certificate for $\gn(R^L) \le \frac{359}{53}$ ($\betaIC(R^L) \ge \frac{171}{53}$), report a systematic barrier audit of the $\frac{359}{53}$ face across over $300$ Copy-Lemma extensions, and prove two exact single-Ingleton linear collapse theorems: a single singleton conditional Ingleton inequality suffices to prove $\gnlin(R^-) = \frac{20}{3}$ ($68$ terms) and $\gnlin(R^L) = \frac{27}{4} = \gn(R^S)$ ($67$ terms). Consequently, any separation $\gn(R^-) > \frac{20}{3}$ or non-reversibility $\gn(R^L) > \gn(R^S)$ requires strictly non-linear strategies. All main dual bounds, the exact primal zero-gap witness, and both automorphism groups are independently verified across four layers, culminating in a standalone pure-\texttt{Init} Lean~4.36.0 kernel formalization (\texttt{-DwarningAsError=true}, zero Mathlib, zero \texttt{sorryAx}, zero \texttt{Classical.choice}, zero \texttt{native\_decide}).
+\end{abstract}
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+In the hat-guessing game introduced by Riis~\cite{riis2007information} to study multiple-unicast network coding, a directed graph $G = (V, E)$ on $n = |V|$ vertices represents visibility: each player $v \in V$ receives a uniformly random colour $X_v \in [s] = \{0,1,\dots,s-1\}$, observes the colours $(X_u)_{u \in N^-(v)}$ of its in-neighbours $N^-(v) = \{u \in V : (u,v) \in E\}$, and simultaneously outputs a guess $\hat{X}_v = f_v((X_u)_{u \in N^-(v)}) \in [s]$ without communicating. An undirected graph is viewed as a symmetric directed graph in which each undirected edge $\{u,v\}$ corresponds to the pair of arcs $(u,v)$ and $(v,u)$. If $W(f) \subseteq [s]^n$ denotes the set of winning configurations where every player guesses correctly, the \emph{$s$-ary guessing number} is $\gn(G, s) = \max_f \log_s |W(f)|$, and the \emph{asymptotic guessing number} is the limit
+\[
+  \gn(G) \;=\; \lim_{s \to \infty} \gn(G, s) \;=\; \sup_{s \ge 2} \gn(G, s),
+\]
+which exists by superadditivity under product strategies~\cite{christofides2011guessing}.
+
+Guessing numbers are intimately tied to the \emph{index coding} problem~\cite{baryossef2011index,blasiak2013broadcasting}. Under the standard side-information graph convention in which receiver $v \in V$ possesses side information $\{X_u : u \in N^-(v)\}$ and demands $X_v$, let $\betaIC(G)$ denote the asymptotic broadcast rate (the infimum over blocklength $t$ and alphabet size $s$ of the ratio of broadcast symbols to message symbols per receiver). As a quick convention sanity check: for the complete graph $K_n$, every vertex sees all $n-1$ others, so a parity strategy gives $\gn(K_n) = n-1$ and a single XOR broadcast gives $\betaIC(K_n) = 1$; for the edgeless graph $\overline{K_n}$, $\gn(\overline{K_n}) = 0$ and $\betaIC(\overline{K_n}) = n$. In general, Riis~\cite{riis2007information} and Blasiak--Kleinberg--Lubetzky~\cite{blasiak2013broadcasting} proved the exact duality
+\begin{equation}
+  \label{eq:duality}
+  \betaIC(G) \;=\; |V(G)| - \gn(G).
+\end{equation}
+Restricting to linear strategies over finite fields yields the \emph{linear guessing number} $\gnlin(G) \le \gn(G)$ and the linear index coding rate $\betaIC^{\mathrm{lin}}(G) = |V(G)| - \gnlin(G)$.
+
+As shown by Christofides and Markstr\"om~\cite{christofides2011guessing} and Baber, Christofides, Dang, Vaughan, and Riis~\cite{baber2017graph}, fractional clique covers yield lower bounds on $\gn(G)$, while information inequalities yield upper bounds: every winning distribution supported uniformly on $W(f)$ produces a joint random vector $X = (X_v)_{v \in V}$ whose base-$s$ Shannon entropy function $h(A) = H_s(X_A)$ satisfies $h(\emptyset) = 0$, $h(\{v\}) \le 1$, and the sight functional dependencies $h(\{v\} \cup N^-(v)) = h(N^-(v))$ for all $v \in V$, with $h(V) = \log_s |W(f)|$. Maximizing $h(V)$ over the Shannon polymatroid cone $\Gamma_n$ gives the Shannon upper bound; tightening $\Gamma_n$ with non-Shannon information inequalities~\cite{zhang1998characterization,dougherty2006six,matus2007infinitely,dougherty2011non} or direct Copy-Lemma extensions~\cite{kaced2013equivalence,gurpinar2019copy,farras2020improving,gurpinar2024bounds} yields tighter upper bounds valid for all entropic vectors in $\overline{\Gamma_n^*}$.
+
+Baber et al.~\cite{baber2017graph} exhaustively analyzed small undirected graphs and established that for every undirected graph on at most $9$ vertices, the Shannon upper bound already matches the fractional clique cover lower bound, whereas on $10$ vertices (among all $12{,}005{,}168$ non-isomorphic undirected graphs on $10$ vertices) there is a \emph{unique} smallest undirected graph, denoted $R^-$, whose asymptotic guessing number remains unknown. They established $\frac{20}{3} \le \gn(R^-) \le \frac{114}{17}$ via Shannon inequalities and tightened the upper bound to $\gn(R^-) \le \frac{59767}{8929} \approx 6.693583$ by applying the $214$ four-variable non-Shannon inequalities of Dougherty, Freiling, and Zeger~\cite{dougherty2011non}. Subsequently, G\"urp\i nar~\cite{gurpinar2024bounds} combined automorphism symmetries with three indirect Copy-Lemma linear programs (without writing out explicit inequalities) to improve the upper bound to $\gn(R^-) \le \frac{1847}{276} \approx 6.692029$.
+
+Baber et al.~\cite{baber2017graph} also investigated Riis's network-reversibility question---whether reversing every arc of a directed graph $G$ can strictly change $\gn(G)$---focusing on a $10$-vertex directed graph $R^S$ with $\gn(R^S) = \frac{27}{4}$ and its arc-reversal $R^L$ (where vertex $1$ is a ``Luthor'' vertex observing all nine other vertices). They proved $\frac{27}{4} \le \gn(R^L) \le \frac{359}{53} \approx 6.773585$ via the $214$ DFZ inequalities, and G\"urp\i nar~\cite{gurpinar2024bounds} reproved $\gn(R^L) \le \frac{359}{53}$ using two $14$-variable Copy-Lemma blocks.
+
+\subsection{Statement of Main Results}
+
+Our primary results improve the standing upper bound on $\gn(R^-)$ (and dual lower bound on $\betaIC(R^-)$), certify exact zero primal--dual gap, simplify the $R^L$ upper bound to a single Copy-Lemma block, and establish exact single-Ingleton linear collapse on both graphs. All theorems below are proved by explicit exact integer Farkas certificates and formally verified end-to-end in pure-\texttt{Init} Lean~4.36.0.
+
+\begin{theorem}[New World-Record Upper Bound on $R^-$]
+\label{thm:Rminus-4block}
+The asymptotic guessing number of Riis's undirected $10$-vertex graph $R^-$ satisfies
+\[
+  \gn(R^-) \;\le\; \frac{14836}{2217} \;\approx\; 6.6919260262 \;<\; \frac{1847}{276} \;\approx\; 6.6920289855,
+\]
+strictly improving G\"urp\i nar's standing bound~\cite{gurpinar2024bounds} by exactly $\frac{1847}{276} - \frac{14836}{2217} = \frac{7}{67988} \approx 1.0296 \times 10^{-4}$. Moreover, at the same $3$-block Copy-Lemma budget as~\cite{gurpinar2024bounds}, the subset $\{L_1, L_3, L_4\}$ already establishes the strict improvement
+\[
+  \gn(R^-) \;\le\; \frac{1586}{237} \;\approx\; 6.6919831224 \;<\; \frac{1847}{276},
+\]
+with exact improvement $\frac{1}{21804} \approx 4.5863 \times 10^{-5}$.
+\end{theorem}
+
+\begin{corollary}[New Index Coding Broadcast Rate Lower Bound]
+\label{cor:index-coding}
+By the exact duality~\eqref{eq:duality}, the asymptotic index coding broadcast rate of the side-information graph $R^-$ satisfies
+\[
+  \betaIC(R^-) \;\ge\; \frac{7334}{2217} \;\approx\; 3.3080739738 \;>\; \frac{913}{276} \;\approx\; 3.3079710145,
+\]
+and the $3$-block certificate yields $\betaIC(R^-) \ge \frac{784}{237} \approx 3.3080168776$.
+\end{corollary}
+
+\begin{theorem}[Exact Zero Primal--Dual Gap]
+\label{thm:primal-zero-gap}
+There exists an explicit $\Aut(R^-)$-invariant rational polymatroid $h^* \in \frac{1}{4434}\ZZ_{\ge 0}^{186}$ satisfying all $1024$ symmetry constraints, unit bounds $h^*(\{v\}) \le 1$, sight equalities $h^*(\{v\} \cup N^-(v)) = h^*(N^-(v))$, all $10$ elemental monotonicity inequalities, all $11{,}520$ elemental submodularity inequalities, and exact equality $L_k(h^*) = 0$ on all four non-Shannon lemmas $L_1, L_2, L_3, L_4$ of Theorem~\ref{thm:Rminus-4block}, with $h^*(V) = \frac{29672}{4434} = \frac{14836}{2217}$. Hence $\frac{14836}{2217}$ is the exact sharp optimum of the $4$-block non-Shannon cone.
+\end{theorem}
+
+\begin{theorem}[Compact Single-Block Certificate on $R^L$]
+\label{thm:RL-1block}
+The upper bound $\gn(R^L) \le \frac{359}{53} \approx 6.7735849057$ (and dual $\betaIC(R^L) \ge \frac{171}{53} \approx 3.2264150943$) holds via a \emph{single} $14$-variable Copy-Lemma extension (G\"urp\i nar's first block \texttt{RL~1a} alone, proving his second block \texttt{RL~1b} redundant), certified by two $7$-term non-Shannon lemmas ($44$ submodularity inequalities and $6$ CI equalities total) coupled by a $59$-term Master certificate ($109$ total terms).
+\end{theorem}
+
+\begin{theorem}[Exact Single-Ingleton Linear Collapse]
+\label{thm:ingleton-collapse}
+Every $\Aut(G)$-symmetrized polymatroid satisfying the graph sight constraints, unit bounds, and \emph{one single} conditional Ingleton inequality obeys:
+\begin{enumerate}[label=(\roman*),nosep]
+  \item on $R^-$ with $E^- = \{3,4,5,8,9,10\}$: $I(X_2; X_6 \mid E^-) \le I(X_2; X_6 \mid X_1, E^-) + I(X_2; X_6 \mid X_7, E^-) + I(X_1; X_7 \mid E^-)$ implies $h(V) \le \frac{20}{3}$ ($68$-term certificate), hence $\gnlin(R^-) = \frac{20}{3}$;
+  \item on $R^L$ with $E^L = \{2,3,4,8,9,10\}$: $I(X_5; X_7 \mid E^L) \le I(X_5; X_7 \mid X_1, E^L) + I(X_5; X_7 \mid X_6, E^L) + I(X_1; X_6 \mid E^L)$ implies $h(V) \le \frac{27}{4}$ ($67$-term certificate), hence $\gnlin(R^L) = \frac{27}{4} = \gn(R^S)$.
+\end{enumerate}
+Consequently, any strict separation $\gn(R^-) > \frac{20}{3}$ or non-reversibility $\gn(R^L) > \gn(R^S)$ must be witnessed by a strictly non-linear strategy violating the corresponding single conditional Ingleton inequality.
+\end{theorem}
+
+Table~\ref{tab:progression} summarizes the historical progression of bounds on $R^-$, including the strongest known single Copy-Lemma block (\texttt{Rm\_3s\_34\_0}, Section~\ref{sec:ablation}).
+
+\begin{table}[ht]
+\centering
+\caption{Progression of exact bounds on $\gn(R^-)$ and dual index coding broadcast rate $\betaIC(R^-) = 10 - \gn(R^-)$.}
+\label{tab:progression}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Method / Reference & Exact $\gn(R^-)$ & Decimal & Dual $\betaIC(R^-)$ & Verification \\
+\midrule
+Shannon cone $\Gamma_{10}$~\cite{baber2017graph} & $\le \frac{114}{17}$ & $6.7058823529$ & $\ge \frac{56}{17}$ & LP / Exact \\
+$214$ DFZ inequalities~\cite{baber2017graph} & $\le \frac{59767}{8929}$ & $6.6935827080$ & $\ge \frac{29523}{8929}$ & LP \\
+Single $14$-var block (\S\ref{sec:ablation}) & $\le \frac{2242}{335}$ & $6.6925373134$ & $\ge \frac{1108}{335}$ & Exact $\QQ$ \\
+$3$ Copy-Lemma blocks~\cite{gurpinar2024bounds} & $\le \frac{1847}{276}$ & $6.6920289855$ & $\ge \frac{913}{276}$ & Rational annex \\
+\textbf{Our $3$-block $\{L_1,L_3,L_4\}$} & $\le \frac{1586}{237}$ & $6.6919831224$ & $\ge \frac{784}{237}$ & \textbf{Lean~4.36.0} \\
+\textbf{Our $4$-block $\{L_1,L_2,L_3,L_4\}$} & $\le \mathbf{\frac{14836}{2217}}$ & $\mathbf{6.6919260262}$ & $\ge \mathbf{\frac{7334}{2217}}$ & \textbf{Lean~4.36.0 + Primal} \\
+\midrule
+Linear / $1$-Ingleton (Thm.~\ref{thm:ingleton-collapse}) & $= \frac{20}{3}$ (lin.) & $6.6666666667$ & $= \frac{10}{3}$ (lin.) & \textbf{Lean~4.36.0} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Preliminaries and Symmetrization Soundness}
+\label{sec:prelim}
+
+\subsection{The Sight Graphs \texorpdfstring{$R^-$}{R-} and \texorpdfstring{$R^L$}{RL} and Their Automorphism Groups}
+
+We label the ten vertices $V = \{1, 2, \dots, 10\}$ ($1$-based throughout the paper; in machine-readable certificates and Lean code these correspond to $0$-based bit positions $0, \dots, 9$). Following~\cite{baber2017graph,gurpinar2024bounds}, the undirected graph $R^-$ has $26$ edges defined by the symmetric neighbourhoods
+\begin{align*}
+  N^-(1) &= \{2,3,4,5,6,7\}, & N^-(6) &= \{1,5,7,8,9\}, \\
+  N^-(2) &= \{1,3,7,9,10\},  & N^-(7) &= \{1,2,6,8,10\}, \\
+  N^-(3) &= \{1,2,4,8,9\},   & N^-(8) &= \{3,4,6,7,9,10\}, \\
+  N^-(4) &= \{1,3,5,8,10\},  & N^-(9) &= \{2,3,5,6,8\}, \\
+  N^-(5) &= \{1,4,6,9,10\},  & N^-(10) &= \{2,4,5,7,8\}.
+\end{align*}
+The directed ``Luthor'' graph $R^L$ is obtained from $R^-$ by adding five directed arcs: $(8,1)$, $(9,1)$, $(10,1)$ (so $N^-_{R^L}(1) = V \setminus \{1\}$, making vertex $1$ see all nine others), plus the symmetric pair $(9,10)$ and $(10,9)$, giving $57$ directed arcs in total. Figure~\ref{fig:graphs} depicts $R^-$ together with the five additional directed arcs of $R^L$ and the vertex orbits under $\Aut(R^-)$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.15,
+  orbA/.style={circle,draw=blue!70!black,fill=blue!12,thick,minimum size=20pt,inner sep=1pt,font=\small\bfseries},
+  orbB/.style={circle,draw=teal!70!black,fill=teal!12,thick,minimum size=20pt,inner sep=1pt,font=\small\bfseries},
+  orbC/.style={circle,draw=orange!80!black,fill=orange!15,thick,minimum size=20pt,inner sep=1pt,font=\small\bfseries},
+  base/.style={draw=black!55,line width=0.65pt},
+  extra/.style={draw=red!75!black,line width=1.0pt,dashed,-{Stealth[length=5pt]}}
+]
+  % Outer 6-cycle 2-3-4-5-6-7, inner hub 1 (top-center) & 8 (bottom-center), wings 9 (left) & 10 (right)
+  \node[orbA] (v1)  at (0, 2.35)   {$1$};
+  \node[orbA] (v8)  at (0, -2.35)  {$8$};
+  \node[orbB] (v2)  at (-2.3, 1.35) {$2$};
+  \node[orbC] (v3)  at (-1.2, 0.45) {$3$};
+  \node[orbC] (v4)  at (1.2, 0.45)  {$4$};
+  \node[orbB] (v5)  at (2.3, 1.35)  {$5$};
+  \node[orbC] (v6)  at (1.2, -0.85) {$6$};
+  \node[orbC] (v7)  at (-1.2, -0.85){$7$};
+  \node[orbB] (v9)  at (-3.1, -1.25){$9$};
+  \node[orbB] (v10) at (3.1, -1.25) {$10$};
+
+  % Base 26 undirected edges of R^-
+  \foreach \u/\v in {1/2,1/3,1/4,1/5,1/6,1/7,
+                     2/3,2/7,2/9,2/10,
+                     3/4,3/8,3/9,
+                     4/5,4/8,4/10,
+                     5/6,5/9,5/10,
+                     6/7,6/8,6/9,
+                     7/8,7/10,
+                     8/9,8/10}{
+    \draw[base] (v\u) -- (v\v);
+  }
+  % 5 extra directed arcs of R^L: 8->1, 9->1, 10->1, 9<->10
+  \draw[extra, bend left=16] (v8) to (v1);
+  \draw[extra, bend left=28] (v9) to (v1);
+  \draw[extra, bend right=28] (v10) to (v1);
+  \draw[extra, <->, bend right=24] (v9) to (v10);
+\end{tikzpicture}
+\caption{The undirected sight graph $R^-$ ($26$ solid edges) and the five additional directed arcs of $R^L$ (red dashed arrows: $8\!\to\!1$, $9\!\to\!1$, $10\!\to\!1$, and $9\!\leftrightarrow\!10$). Node colours indicate the three vertex orbits of $\Aut(R^-)$: $\{1,8\}$ (blue), $\{2,5,9,10\}$ (teal), and $\{3,4,6,7\}$ (orange).}
+\label{fig:graphs}
+\end{figure}
+
+Exhaustive backtracking over $S_{10}$ confirms the full automorphism groups reported in~\cite{gurpinar2024bounds}:
+\begin{itemize}[nosep]
+  \item $\Aut(R^-) = \langle (1\,8)(2\,10\,5\,9)(3\,7\,4\,6),\; (2\,5)(3\,6)(4\,7) \rangle \cong D_4$ has order $8$, partitioning the $2^{10} = 1024$ vertex subsets into exactly $186$ orbits and $V$ into three vertex orbits $\{1,8\}$, $\{2,5,9,10\}$, $\{3,4,6,7\}$.
+  \item $\Aut(R^L) = \langle (2\,5)(3\,6)(4\,7),\; (2\,6)(3\,5)(8\,10),\; (2\,4)(5\,7)(8\,9) \rangle \cong D_6$ has order $12$, partitioning the $1024$ subsets into $148$ orbits and $V$ into $\{1\}$, $\{2,3,4,5,6,7\}$, $\{8,9,10\}$.
+\end{itemize}
+
+\subsection{Product Symmetrization and Multi-Block Soundness}
+
+A subtle and essential point in combining $\Aut(G)$-symmetry with \emph{multiple} distinct Copy-Lemma extensions is ensuring that the symmetrized entropy vector still corresponds to a \emph{genuine joint random vector} (i.e., lies in $\Gamma_n^*$, not merely in $\Gamma_n$), and that multiple Copy-Lemma blocks need \emph{not} be jointly realized on a single probability space. We record the elementary product construction that guarantees both properties unconditionally.
+
+\begin{proposition}[Symmetrization and Multi-Block Coupling Soundness]
+\label{prop:symmetrization}
+Let $G = (V, E)$ be a directed sight graph with automorphism group $\Gamma = \Aut(G)$, and let $X = (X_v)_{v \in V}$ be a joint random vector over alphabet $[s]$ arising from a winning guessing strategy (so $H_s(X_v) \le 1$ and $H_s(X_v \mid X_{N^-(v)}) = 0$ for all $v \in V$).
+\begin{enumerate}[label=(\roman*),nosep]
+  \item Let $\{X^{(g)}\}_{g \in \Gamma}$ be $|\Gamma|$ independent identically distributed copies of $X$, and define the product random vector $Y = (Y_v)_{v \in V}$ over alphabet $[s^{|\Gamma|}]$ by $Y_v := (X^{(g)}_{g(v)})_{g \in \Gamma}$. Then $Y$ is a genuine joint random vector whose base-$s^{|\Gamma|}$ entropy $h_Y(A) := H_{s^{|\Gamma|}}(Y_A) = \frac{1}{|\Gamma|} \sum_{g \in \Gamma} H_s(X_{g(A)})$ satisfies $h_Y(V) = H_s(X_V)$, $h_Y(\{v\}) \le 1$, $h_Y(\{v\} \cup N^-(v)) = h_Y(N^-(v))$, and exact $\Gamma$-invariance $h_Y(g(A)) = h_Y(A)$ for every $g \in \Gamma$ and $A \subseteq V$.
+  \item Suppose $B_1, \dots, B_K$ are finite Copy-Lemma extension specifications (each iteratively adjoining a conditional copy $Z'$ of a subset $Z$ over $W$, satisfying $Z' \perp\!\!\!\perp \text{Rest} \mid W$ and $(Z',W) \stackrel{d}{=} (Z,W)$), and suppose each $B_k$ implies a linear base-orbit inequality $L_k(h) \le 0$ for every $\Gamma$-invariant polymatroid extending $h$ via $B_k$. Then applying $B_k$ \emph{separately} to the genuine random vector $Y$ produces a joint random vector $(Y, Z^{(k)})$ satisfying $L_k(h_Y) \le 0$ for every $k = 1, \dots, K$, without requiring any joint coupling of $Z^{(1)}, \dots, Z^{(K)}$ simultaneously.
+  \item Consequently, any valid Farkas combination on the base $\Gamma$-orbit cone using Shannon inequalities, unit bounds, sight equalities, and $L_1(h_Y) \le 0, \dots, L_K(h_Y) \le 0$ yields a rigorous upper bound on $h_Y(V) = H_s(X_V)$, and hence on $\gn(G) = \sup_s \gn(G, s)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), independence across $g \in \Gamma$ gives $H_s(Y_A) = \sum_{g \in \Gamma} H_s(X^{(g)}_{g(A)}) = \sum_{g \in \Gamma} H_s(X_{g(A)})$; dividing by $\log_s(s^{|\Gamma|}) = |\Gamma|$ yields $h_Y(A) = \frac{1}{|\Gamma|} \sum_{g \in \Gamma} H_s(X_{g(A)})$. Since $g(V) = V$ and $g(\{v\} \cup N^-(v)) = \{g(v)\} \cup N^-(g(v))$ for every $g \in \Gamma$, we immediately obtain $h_Y(V) = H_s(X_V)$, $h_Y(\{v\}) \le 1$, $h_Y(\{v\} \cup N^-(v)) = h_Y(N^-(v))$, and $h_Y(g'(A)) = h_Y(A)$ by reindexing the sum over $\Gamma$.
+
+For~(ii), by the standard Copy Lemma~\cite{zhang1998characterization,dougherty2011non}, for any finite discrete random vector $Y$ and any sequence of conditional copy steps $B_k$, there exists a joint discrete distribution on $(Y, Z^{(k)})$ whose marginal on $Y$ equals the law of $Y$ and which satisfies every marginal-equivalence and conditional-independence equality of $B_k$. Because $h_Y$ is already $\Gamma$-invariant, the joint entropy function $h^{(k)}$ of $(Y, Z^{(k)})$ satisfies the exact algebraic hypotheses of a Copy-Lemma block model agreeing with $h_Y$ on all base subsets $A \subseteq V$, yielding $L_k(h_Y) \le 0$ for each $k$ independently. Statement~(iii) then follows immediately by taking the nonnegative linear combination of the master certificate evaluated at $h_Y$.
+\end{proof}
+
+\begin{lemma}[Functional-Dependency Closure from Polymatroid Axioms]
+\label{lem:fd-closure}
+Let $h : 2^U \to G$ be any polymatroid taking values in a torsion-free ordered abelian group $G$ (satisfying $h(\emptyset)=0$, monotonicity $A \subseteq B \implies h(A) \le h(B)$, and submodularity $h(A \cup B) + h(A \cap B) \le h(A) + h(B)$). If $h(A \cup \{v\}) = h(A)$ and $A \subseteq B \subseteq U$, then $h(B \cup \{v\}) = h(B)$.
+\end{lemma}
+
+\begin{proof}
+Monotonicity gives $h(B) \le h(B \cup \{v\})$. Applying submodularity to $B$ and $A \cup \{v\}$ (with intersection $A$ if $v \notin B$, or trivial equality if $v \in B$) gives $h(B \cup \{v\}) + h(A) \le h(B) + h(A \cup \{v\}) = h(B) + h(A)$, so $h(B \cup \{v\}) \le h(B)$ by cancellation, and antisymmetry yields equality.
+\end{proof}
+
+In particular, within any Copy-Lemma extension $B_k$, the sight functional dependencies $h(N^-(v) \cup \{v\}) = h(N^-(v))$ propagate not only to all supersets via Lemma~\ref{lem:fd-closure}, but also across each copy step $(Z \mapsto Z' \text{ over } W)$ whenever $\{v\} \cup N^-(v) \subseteq Z \cup W$: the marginal distribution equality immediately transports the functional dependency to the copied variables. Our Lean formalization proves both propagation rules directly from the polymatroid axioms and verifies every subset equivalence inside a block via an explicit breadth-first chain of atomic $\Aut(G)$, FD, and Copy-marginal rewrites.
+
+\section{Block-Decomposed Benders Methodology and Explicit Non-Shannon Lemmas on \texorpdfstring{$R^-$}{R-}}
+\label{sec:methodology}
+
+\subsection{Architecture and Exact Integer Certificate Extraction}
+
+Rather than solving a single monolithic linear program coupling multiple Copy-Lemma extensions simultaneously (which quickly exceeds $10^5$ variables and millions of constraints, and yields opaque multi-thousand-term rational dual proofs), we decompose the search into a two-level Benders loop:
+\begin{enumerate}[label=\textbf{Step \arabic*.},leftmargin=*,nosep]
+  \item \textbf{Master Problem on the Base Orbit Cone.} Maintain a compact $186$-variable LP over the $\Aut(R^-)$-invariant Shannon cone $\Gamma_{10}^{\Aut}$ with unit bounds $h(\{v\}) \le 1$, sight equalities, and previously discovered valid non-Shannon cuts $L_1, \dots, L_r \le 0$.
+  \item \textbf{Exact Block Separation Oracle.} Given the current master primal optimum $h^* \in \RR^{186}$, evaluate candidate Copy-Lemma extension blocks $B$ ($11$ to $14$ variables). Within block $B$, we first collapse equivalent subsets via union-find closure under $\Aut(R^-)$ on base subsets, functional-dependency closure (Lemma~\ref{lem:fd-closure}), and Copy-Lemma marginal equalities. Checking whether $h^*$ extends to a valid polymatroid on the quotiented block (enforcing conditional independence $H(Z', \text{Rest}) + H(W) = H(Z', W) + H(\text{Rest})$ at each copy step) is a small LP solved via interior-point + crossover (\texttt{highs-ipm}). If infeasible, the Farkas ray yields a violated base-orbit cut $c^\top h \le 0$ ($c^\top h^* > 0$) supported exclusively on $\Aut(R^-)$-orbits.
+  \item \textbf{Sparse $\ell_1$-Minimum Exact Integer Proof Extraction.} Once the Benders loop converges to a sharp rational optimum, we take the binding active cuts $\{L_k\}$ and solve an $\ell_1$-norm-minimizing dual LP inside each block $B_k$ (and in the master) to extract a maximally sparse extreme-ray Farkas proof, followed by exact continued-fraction rational reconstruction and denominator clearing to obtain pure integer multipliers with \emph{exact} $0/1$ residual.
+\end{enumerate}
+
+This block-decomposed pipeline produced a remarkably compact total proof for Theorem~\ref{thm:Rminus-4block}: all four non-Shannon lemmas combined require just \textbf{$90$ elementary submodularity inequalities} and \textbf{$7$ conditional-independence equalities}, coupled by a \textbf{$158$-term} Master certificate ($146$ submodularity, $1$ monotonicity, $3$ unit bounds, $4$ lemma invocations, and $4$ sight/empty equalities)---just \textbf{$255$ total terms} in all!
+
+\subsection{The Four Explicit Non-Shannon Lemmas on \texorpdfstring{$R^-$}{R-}}
+
+We write $H(s_1 s_2 \cdots s_r)$ as compact shorthand for $h(\{s_1, s_2, \dots, s_r\})$ (with $10$ written as $\overline{10}$ when adjacent to other digits, or separated by commas when $10$ appears). In $1$-based vertex numbering, the four Copy-Lemma blocks are:
+\begin{itemize}[nosep]
+  \item $B_1$ (\texttt{1a}, $n=11$, from~\cite{gurpinar2024bounds}): copy $\{2\}$ over $\{3\}$ (new variable $11$).
+  \item $B_2$ (\texttt{1b}, $n=13$, from~\cite{gurpinar2024bounds}): copy $\{4,5\}$ over $\{10\}$ (new variables $11,12$), then copy $\{7\}$ over $\{11,5,10\}$ (new variable $13$).
+  \item $B_3$ (\texttt{1c}, $n=13$, from~\cite{gurpinar2024bounds}): copy $\{6,7\}$ over $\emptyset$ (new variables $11,12$), then copy $\{8\}$ over $\{7,12\}$ (new variable $13$).
+  \item $B_4$ (\texttt{orb12}, $n=13$, \textbf{new}): copy $\{2,4\}$ over $\{10\}$ (new variables $11,12$), then copy $\{7\}$ over $\{4,12,10\}$ (new variable $13$).
+\end{itemize}
+
+The four exact integer non-Shannon inequalities certified by $B_1, B_2, B_3, B_4$ are:
+\begin{align}
+  L_1:\quad & H(123456) - H(234567) + H(12368) - H(123468) - 3H(234568) - 3H(1234568) \nonumber \\
+  & + 7H(2345678) + H(134569) + H(123479) - H(1234579) + H(1234679) - H(2345679) \nonumber \\
+  & - 2H(124589) + H(134589) + H(234589) - H(124689) - H(2345789) \nonumber \\
+  & + H(1,2,3,4,5,9,10) - H(1,2,3,5,8,9,10) \;\le\; 0, \label{eq:L1}\\[4pt]
+  L_2:\quad & -5H(123568) + 2H(134568) + 7H(1234568) + 2H(1234678) + H(2345678) \nonumber \\
+  & + 10H(123689) - 11H(124689) - 9H(1345689) + 3H(1345789) \;\le\; 0, \label{eq:L2}\\[4pt]
+  L_3:\quad & H(123456) - H(234567) - H(234568) - 6H(1234568) + 12H(2345678) \nonumber \\
+  & + 2H(1234569) - H(2345679) + 3H(124589) + H(234589) - H(245789) \nonumber \\
+  & - 5H(2345789) + H(1,2,3,5,9,10) + 2H(1,2,3,4,5,9,10) - 7H(1,2,3,5,8,9,10) \;\le\; 0, \label{eq:L3}\\[4pt]
+  L_4:\quad & -10H(123568) + 6H(134568) + 10H(1234568) + 4H(1234678) + 5H(2345678) \nonumber \\
+  & + 14H(123689) - 18H(124689) - 11H(1345689) \;\le\; 0. \label{eq:L4}
+\end{align}
+
+\begin{remark}[Remarkable Support Containment of $L_4$]
+Every single one of the $8$ orbit terms in $L_4$~\eqref{eq:L4} appears among the $9$ orbit terms of $L_2$~\eqref{eq:L2}---the support of $L_4$ is a \emph{strict subset} of the support of $L_2$ (omitting only $H(1345789)$), with coefficients summing to $-10+6+10+4+5+14-18-11 = 0$! Yet $L_4$ cuts a strictly distinct facet of the $4$-block cone: as Table~\ref{tab:ablation} demonstrates, $L_4$ and $L_2$ are mutually non-redundant when coupled with $\{L_1, L_3\}$.
+\end{remark}
+
+Table~\ref{tab:blocks} summarizes the exact certificate complexity of every Copy-Lemma block and master proof across both $R^-$ and $R^L$. In the $4$-block Master certificate on $R^-$, the four lemmas enter with exact integer weights $(150, 36, 88, 9)$, unit bounds on the three vertex orbits enter with weights $(6136, 11936, 11600)$ summing to $29672$, and the objective coefficient on $H(V)$ is $4434$, giving $4434\,H(V) \le 29672$, which divides cleanly by $2$ to yield $2217\,H(V) \le 14836$. In the $3$-block certificate $\{L_1, L_3, L_4\}$, the lemmas enter with weights $(18, 8, 3)$ and unit bounds $(656, 1276, 1240)$ sum to $3172$ against $474\,H(V)$, dividing by $2$ to give $237\,H(V) \le 1586$.
+
+\begin{table}[ht]
+\centering
+\caption{Exact integer certificate statistics for all Copy-Lemma blocks and Master proofs.}
+\label{tab:blocks}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Certificate / Lemma & Copy Steps ($1$-based) / Bound & $n$ & $D$ & Sub.+Mono. & CI/Eq. & Supp./Extra & Master Wt. \\
+\midrule
+$R^-$ $L_1$ (\texttt{1a}) & $([2] \mid [3])$ & $11$ & $1$ & $12$ & $1$ & $19$ & $150$ ($18$) \\
+$R^-$ $L_2$ (\texttt{1b}) & $([4,5]\mid[10]), ([7]\mid[11,5,10])$ & $13$ & $1$ & $27$ & $2$ & $9$ & $36$ (---) \\
+$R^-$ $L_3$ (\texttt{1c}) & $([6,7]\mid\emptyset), ([8]\mid[7,12])$ & $13$ & $2$ & $19$ & $2$ & $14$ & $88$ ($8$) \\
+$R^-$ $L_4$ (\texttt{orb12}) & $([2,4]\mid[10]), ([7]\mid[4,12,10])$ & $13$ & $1$ & $32$ & $2$ & $8$ & $9$ ($3$) \\
+$R^-$ $4$-blk Master & $\frac{29672}{4434} = \frac{14836}{2217}$ & $10$ & --- & $146{+}1$ & $4$ & $3$ u., $4$ lem. & $158$ terms \\
+$R^-$ $3$-blk Master & $\frac{3172}{474} = \frac{1586}{237}$ & $10$ & --- & $124{+}1$ & $4$ & $3$ u., $3$ lem. & $135$ terms \\
+\midrule
+$R^L$ \texttt{RL\_c2} (\texttt{RL\,1a}) & $([4,5]\mid\emptyset),([5]\mid[1,4,11]),([1]\mid[4,11])$ & $14$ & $1$ & $25$ & $3$ & $7$ & $2$ \\
+$R^L$ \texttt{RL\_c3} (\texttt{RL\,1a}) & same block \texttt{RL\,1a} & $14$ & $2$ & $19$ & $3$ & $7$ & $4$ \\
+$R^L$ $1$-blk Master & $\frac{718}{106} = \frac{359}{53}$ & $10$ & --- & $49{+}1$ & $4$ & $3$ u., $2$ lem. & $59$ terms \\
+\midrule
+$R^-$ $1$-Ing.\ Master & $\frac{20}{3}$ ($1$ cond.\ Ingleton) & $10$ & --- & $60{+}0$ & $4$ & $3$ u., $1$ Ing. & $68$ terms \\
+$R^L$ $1$-Ing.\ Master & $\frac{27}{4}$ ($1$ cond.\ Ingleton) & $10$ & --- & $58{+}1$ & $4$ & $3$ u., $1$ Ing. & $67$ terms \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Anti-Greedy Coupling Synergy, 16-Subset Ablation Lattice, and Exact Zero Primal--Dual Gap}
+\label{sec:ablation}
+
+To understand how the four blocks $\{1a, 1b, 1c, \texttt{orb12}\}$ interact on $R^-$, we solved the exact rational optimum of the base $\Aut(R^-)$-orbit cone augmented by every one of the $2^4 = 16$ subsets $S \subseteq \{1a, 1b, 1c, \texttt{orb12}\}$ (retaining \emph{all} Copy-Lemma constraints of each block in $S$, not merely our four single cuts). Table~\ref{tab:ablation} displays the complete exact rational ablation lattice.
+
+\begin{table}[ht]
+\centering
+\caption{Complete exact rational $2^4 = 16$-subset ablation lattice for $\{1a, 1b, 1c, \texttt{orb12}\}$ on $R^-$. Bold entries strictly beat G\"urp\i nar's standing record $\frac{1847}{276} \approx 6.692029$; $\dagger$ marks the weakest single block.}
+\label{tab:ablation}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}clccclcc@{}}
+\toprule
+$|S|$ & Subset $S$ & Optimum & Decimal & $|S|$ & Subset $S$ & Optimum & Decimal \\
+\midrule
+$0$ & $\emptyset$ (Shannon) & $\frac{114}{17}$ & $6.70588235$ & $2$ & $\{1b, 1c\}$ & $\frac{6485}{969}$ & $6.69246646$ \\
+$1$ & $\{1a\}$ & $\frac{897}{134}$ & $6.69402985$ & $2$ & $\{1b, \texttt{orb12}\}$ & $\frac{703}{105}$ & $6.69523810$ \\
+$1$ & $\{1b\}$ & $\frac{1473}{220}$ & $6.69545455$ & $2$ & $\{1c, \texttt{orb12}\}$ & $\frac{4745}{709}$ & $6.69252468$ \\
+$1$ & $\{1c\}$ & $\frac{502}{75}$ & $6.69333333$ & $3$ & $\{1a, 1b, 1c\}$~\cite{gurpinar2024bounds} & $\frac{1847}{276}$ & $6.69202899$ \\
+$1$ & $\{\texttt{orb12}\}^\dagger$ & $\frac{248}{37}$ & $6.70270270$ & $3$ & $\{1a, 1b, \texttt{orb12}\}$ & $\frac{937}{140}$ & $6.69285714$ \\
+$2$ & $\{1a, 1b\}$ & $\frac{2771}{414}$ & $6.69323671$ & $3$ & $\{1b, 1c, \texttt{orb12}\}$ & $\frac{14489}{2165}$ & $6.69237875$ \\
+$2$ & $\{1a, 1c\}$ & $\frac{87}{13}$ & $6.69230769$ & $3$ & $\mathbf{\{1a, 1c, \texttt{orb12}\}}$ & $\mathbf{\frac{1586}{237}}$ & $\mathbf{6.69198312}$ \\
+$2$ & $\{1a, \texttt{orb12}\}$ & $\frac{937}{140}$ & $6.69285714$ & $4$ & $\mathbf{\{1a, 1b, 1c, \texttt{orb12}\}}$ & $\mathbf{\frac{14836}{2217}}$ & $\mathbf{6.69192603}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:ablation} exposes three striking structural phenomena relevant to automated discovery of non-Shannon proofs:
+\begin{enumerate}[label=\textbf{(\arabic*)},leftmargin=*,nosep]
+  \item \textbf{Anti-Greedy Coupling Synergy.} Ranked by standalone strength, \texttt{orb12} is by far the \emph{weakest} of the four blocks: alone it achieves only $\frac{248}{37} \approx 6.702703$ (closing merely $22.9\%$ of the gap between Shannon $\frac{114}{17}$ and G\"urp\i nar $\frac{1847}{276}$, compared with $85.6\%$ for $1a$, $75.3\%$ for $1b$, and $90.6\%$ for $1c$). Any standard greedy search that filters candidate Copy-Lemma blocks by individual bound improvement would discard \texttt{orb12} immediately. Yet pairing \texttt{orb12} with $\{1a, 1c\}$ cuts deeper than pairing $1b$ with $\{1a, 1c\}$ ($\frac{1586}{237} < \frac{1847}{276}$), and all four blocks exhibit strict $4$-way synergy: removing \emph{any} single block from $\{1a, 1b, 1c, \texttt{orb12}\}$ strictly worsens the bound.
+  \item \textbf{Conditional Redundancy Collapse.} Without $1c$, adding $1b$ to $\{1a, \texttt{orb12}\}$ produces \emph{zero} improvement ($\{1a, \texttt{orb12}\}$ and $\{1a, 1b, \texttt{orb12}\}$ tie identically at $\frac{937}{140}$); yet once $1c$ is present, $1b$ drops the bound from $\frac{1586}{237}$ to $\frac{14836}{2217}$.
+  \item \textbf{Strongest Single Copy-Lemma Block.} In our broader $14$-variable sweep on $R^-$, the $3$-step block $([4,5]\mid\emptyset),\; ([5]\mid [1,4,11]),\; ([1]\mid [4,11])$ (the exact same copy-step template as \texttt{RL~1a} on $R^L$) achieves $\frac{2242}{335} \approx 6.692537$ \emph{alone}---strictly surpassing every individual G\"urp\i nar block as well as Baber et al.'s entire $214$-inequality DFZ bound $\frac{59767}{8929} \approx 6.693583$. (We also observed a distinct $13$-variable block $([2,3]\mid [9]),\, ([6]\mid [3,12,9])$ matching $\frac{1586}{237}$ when coupled with $\{1a, 1b, 1c\}$.)
+\end{enumerate}
+
+\subsection{Exact Zero Primal--Dual Gap Witness (Proof of Theorem~\ref{thm:primal-zero-gap})}
+
+To confirm that $\frac{14836}{2217}$ is not merely an upper bound but the \emph{exact sharp optimum} of the $4$-block non-Shannon cone $\Gamma_{10}^{\Aut} \cap \{L_1, L_2, L_3, L_4 \le 0\}$, we extracted and scaled the exact primal vertex $h^* \in \frac{1}{4434}\ZZ_{\ge 0}^{186}$ (stored in \texttt{certificates/R\_minus\_14836\_2217\_primal.json} and embedded verbatim in Lean as \texttt{primal\_RMinus\_tree}). Its integer values $4434\,h^*$ satisfy:
+\begin{itemize}[nosep]
+  \item $4434\,h^*(\emptyset) = 0$, $4434\,h^*(\{v\}) = 4434$ for every vertex $v \in V$, and $4434\,h^*(V) = 29672$, giving $h^*(V) = \frac{29672}{4434} = \frac{14836}{2217}$;
+  \item exact $\Aut(R^-)$-invariance across all $1024$ subsets, exact sight equality $h^*(\{v\} \cup N^-(v)) = h^*(N^-(v))$ for all $10$ vertices, all $10$ elemental monotonicity inequalities, and all $\binom{10}{2} 2^8 = 11{,}520$ elemental submodularity inequalities;
+  \item exact complementary slackness: $L_k(h^*) = 0$ for all four lemmas $k \in \{1,2,3,4\}$, and every active Master submodularity and monotonicity term with positive dual multiplier attains exact zero slack.
+\end{itemize}
+Thus no further linear combination of base Shannon inequalities and $L_1, \dots, L_4$ can improve upon $\frac{14836}{2217}$; improving the bound further requires genuinely new non-Shannon cuts separating $h^*$.
+
+\section{The Luthor Graph \texorpdfstring{$R^L$}{RL}: Single-Block Simplification, Rigidity Barrier Audit, and Single-Ingleton Collapse}
+\label{sec:RL}
+
+\subsection{Proof of Theorem~\ref{thm:RL-1block}: Redundancy of G\"urp\i nar's Second Block}
+
+G\"urp\i nar~\cite{gurpinar2024bounds} reproved Baber et al.'s DFZ bound $\gn(R^L) \le \frac{359}{53}$ using two $14$-variable $3$-step Copy-Lemma blocks (\texttt{RL~1a} and \texttt{RL~1b}). Running our block-decomposed separator on $R^L$ reveals that \texttt{RL~1a} alone---copying $([4,5]\mid\emptyset)$ to $(11,12)$, then $([5]\mid [1,4,11])$ to $13$, then $([1]\mid [4,11])$ to $14$---generates two ultra-sparse $7$-term non-Shannon inequalities sharing the \emph{exact same} $7$-orbit support:
+\begin{align}
+  L^{\mathrm{RL}}_1:\quad & -5H(245789) + 19H(1245789) - 8H(2345789) + 6H(1,2,4,8,9,10) \nonumber\\
+  & + 5H(2,3,5,8,9,10) - 22H(1,2,3,5,8,9,10) + 5H(2,3,4,5,8,9,10) \;\le\; 0, \label{eq:RL1}\\
+  L^{\mathrm{RL}}_2:\quad & -2H(245789) + 12H(1245789) - 7H(2345789) + 3H(1,2,4,8,9,10) \nonumber\\
+  & + 2H(2,3,5,8,9,10) - 13H(1,2,3,5,8,9,10) + 5H(2,3,4,5,8,9,10) \;\le\; 0. \label{eq:RL2}
+\end{align}
+Lemma~\eqref{eq:RL1} is certified by just $25$ submodularity inequalities and $3$ CI equalities ($\text{scale } D=1$), and Lemma~\eqref{eq:RL2} by $19$ submodularity inequalities and $3$ CI equalities ($\text{scale } D=2$). Entering the $148$-orbit Master LP with weights $2$ and $4$ alongside $49$ submodularity inequalities, $1$ monotonicity inequality, $3$ unit bounds (weights $82, 400, 236$ summing to $718$), and $4$ sight/empty equalities gives $106\,H(V) \le 718$, reducing by $2$ to $53\,H(V) \le 359$ ($\betaIC(R^L) \ge \frac{171}{53}$). Note that because both lemmas derive from the \emph{same} block model \texttt{RL~1a}, our Lean theorem \texttt{riis\_R\_L\_single\_block\_359\_53} requires only a single \texttt{BlockModel} hypothesis.
+
+\subsection{Empirical Rigidity Barrier Audit of the \texorpdfstring{$\frac{359}{53}$}{359/53} Face on \texorpdfstring{$R^L$}{RL}}
+
+We conducted a systematic multi-regime Benders search to test whether $\frac{359}{53}$ on $R^L$ can be strictly improved by larger or alternative Copy-Lemma extensions. Across all tested families, the optimal objective value remained strictly pinned at $\frac{359}{53}$:
+\begin{itemize}[nosep]
+  \item all $246$ distinct $11$-variable single-copy blocks on $R^L$ (none improves below $\frac{359}{53}$, and individually all stay $\ge \frac{61}{9} \approx 6.7778$);
+  \item $42$ targeted $12$-variable $2$-copy blocks, including $([1,2]\mid [5])$ which strictly separates one extreme point of the $\frac{359}{53}$ optimal face (violation $2.98 \times 10^{-3}$) without lowering the optimal objective value;
+  \item $39$ $13$-variable $2$-step blocks, $18$ triple-copy ($|Z|=3$) extensions (including $([1,2,5]\mid \emptyset)$, which trims violated Ingleton orbits on the optimal face from $10$ down to $3$ without lowering $\frac{359}{53}$), and $26$ $14$-variable $3$-step / triple+single / double-pair blocks;
+  \item all $4$-variable ($66$ active cuts) and $5$-variable all-orientation Benders scans over the $\frac{359}{53}$ optimal face.
+\end{itemize}
+Geometrically, this reveals a higher-dimensional \emph{optimal face degeneracy} at $\frac{359}{53}$: several Copy-Lemma blocks slice individual extreme points off the optimal hyperplane $H(V) = \frac{359}{53}$, yet other feasible polymatroids remain on that hyperplane unless simultaneously cut by deeper (e.g., $\ge 15$-variable or multi-copy triple) extensions. We explicitly distinguish this empirical audit from our kernel-verified theorems: it does not prove that $\frac{359}{53}$ is unbeatable by all Copy-Lemma extensions, only that it exhibits strong rigidity across standard $11$--$14$-variable regimes.
+
+\subsection{Exact Single-Ingleton Linear Collapse (Proof of Theorem~\ref{thm:ingleton-collapse})}
+
+A linear guessing strategy (or linear index code) over a finite field induces a vector-space polymatroid $h(A) = \dim(\sum_{v \in A} W_v)$, which satisfies Ingleton's inequality~\cite{ingleton1971representation} on every four-tuple of subsets $(A,B,C,D)$:
+\begin{align*}
+  h(A) + h(B) + h(C \cup D) &+ h(A \cup B \cup C) + h(A \cup B \cup D) \\
+  &\le\; h(A \cup B) + h(A \cup C) + h(A \cup D) + h(B \cup C) + h(B \cup D).
+\end{align*}
+Remarkably, collapsing the entire linear cone on $R^-$ from $\frac{114}{17}$ down to its exact fractional clique cover lower bound $\frac{20}{3}$ requires \emph{only one single} Ingleton instance! Choosing
+\[
+  A = \{2\} \cup E^-,\quad B = \{6\} \cup E^-,\quad C = \{1\} \cup E^-,\quad D = \{7\} \cup E^-,
+  \qquad E^- = \{3,4,5,8,9,10\},
+\]
+yields the singleton conditional Ingleton inequality $I(X_2; X_6 \mid E^-) \le I(X_2; X_6 \mid X_1, E^-) + I(X_2; X_6 \mid X_7, E^-) + I(X_1; X_7 \mid E^-)$. Adding this single inequality (weight $1$) to $60$ submodularity inequalities, $3$ unit bounds (weights $4, 8, 8$), and $4$ sight/empty equalities yields $3\,H(V) \le 20$ in $68$ exact integer terms.
+
+Analogously, on $R^L$, choosing
+\[
+  A = \{5\} \cup E^L,\quad B = \{7\} \cup E^L,\quad C = \{1\} \cup E^L,\quad D = \{6\} \cup E^L,
+  \qquad E^L = \{2,3,4,8,9,10\},
+\]
+gives $I(X_5; X_7 \mid E^L) \le I(X_5; X_7 \mid X_1, E^L) + I(X_5; X_7 \mid X_6, E^L) + I(X_1; X_6 \mid E^L)$, which combines with $58$ submodularity inequalities, $1$ monotonicity inequality, $3$ unit bounds (weights $3, 15, 9$), and $4$ sight/empty equalities to prove $4\,H(V) \le 27$ in $67$ exact integer terms. Because the linear lower bounds $\gnlin(R^-) \ge \frac{20}{3}$ and $\gnlin(R^L) \ge \frac{27}{4} = \gn(R^S)$ are known~\cite{baber2017graph}, Theorem~\ref{thm:ingleton-collapse} yields an immediate structural barrier: \emph{linear strategies can neither exceed $\frac{20}{3}$ on $R^-$ nor witness non-reversibility between $R^S$ and $R^L$.}
+
+\section{Four-Layer Verification and Pure-\texorpdfstring{\texttt{Init}}{Init} Lean~4.36.0 Formalization}
+\label{sec:verification}
+
+To eliminate every possibility of floating-point rounding drift, solver error, symmetry-orbit bug, or silent proof-assistant trust gap, we verify all certificates across four independent layers in the public MIT-licensed repository:
+\begin{center}
+  \url{https://github.com/lluiseriksson/riis-guessing-number-records}
+\end{center}
+
+\begin{enumerate}[label=\textbf{Layer \arabic*.},leftmargin=*,nosep]
+  \item \textbf{Pure-Stdlib Zero-Float Verifier.} The script \texttt{src/verify\_zero\_float.py} uses only Python's standard library (\texttt{json}, \texttt{fractions.Fraction}, \texttt{pathlib}) and passes a self-auditing AST purity check confirming $(0, 0, 0)$ (zero float literals, zero \texttt{float()} calls, zero external numerical imports). It reconstructs $\Aut(R^-)$ and $\Aut(R^L)$, rebuilds the union-find block equivalence classes from scratch, and verifies exact $0/1$ algebraic cancellation for all five dual certificates and exact feasibility of $h^*$.
+  \item \textbf{Adversarial Test Suite (\texttt{pytest -q -W error}).} $26$ automated tests (passing in $< 1\text{ s}$) covering AST purity, exhaustive backtracking maximality of $|\Aut(R^-)| = 8$ and $|\Aut(R^L)| = 12$, independent \texttt{SymPy} \texttt{Rational} re-verification, complete $16$-subset ablation monotonicity/synergy assertions, primal--dual complementary slackness, and $15$ adversarial negative controls (perturbed multipliers, mutated bounds, flipped copy signs, broken sight arcs, corrupted primal entries) confirming every failure mode is rejected.
+  \item \textbf{Standalone Pure-\texttt{Init} Lean~4.36.0 Formalization.} Located in \texttt{lean/RiisGuessing/}, with zero Mathlib dependencies and compiled under \texttt{-DwarningAsError=true} ($18$ build jobs, peak RSS $< 3.0\text{ GB}$):
+  {\raggedright
+  \begin{itemize}[nosep]
+    \item \texttt{Bridge.lean} defines \texttt{OrderedAddCommGroup} (instantiated for \texttt{Int} to verify consistency) and \texttt{Polymatroid}, proves Lemma~\ref{lem:fd-closure} (\texttt{fd\_superset\_eq}, \texttt{fd\_xor\_eq}), \texttt{elem\_sub\_le}, and \texttt{elem\_mono\_le}, and replaces Lean~4.36's \texttt{LawfulBEq Nat} and \texttt{Int} equality paths with constructive equivalents avoiding \texttt{Classical.choice}.
+    \item \texttt{Soundness.lean} implements $O(10)$ depth-$10$ binary decision trees (\texttt{NatTree}) for orbit lookups, proves soundness of explicit BFS atomic equivalence chains (\texttt{Aut}, \texttt{FD}, \texttt{CopyEq}) inside \texttt{BlockModel}, proves \texttt{checkBlockCert\_sound} and \texttt{checkMasterCert\_sound}, and proves torsion-free factor cancellation \texttt{cancel\_common\_factor}.
+    \item \texttt{Graphs.lean}, \texttt{Certificates.lean}, \texttt{VerifyRMinus.lean}, \texttt{VerifyRL.lean}, and \texttt{MainTheorems.lean} encode $R^-$, $R^L$, all six \texttt{BlockCert}s, all five \texttt{MasterCert}s, and \texttt{primal\_RMinus\_tree}, proving all main theorems purely by kernel reduction (\texttt{by decide}, zero \texttt{native\_decide}).
+  \end{itemize}}
+  \item {\raggedright\textbf{Axiom Audit and Continuous Integration.} Running \texttt{lake env lean} on \texttt{AuditAxioms.lean} inspects \texttt{\#print axioms} for all $11$ exported theorems (Table~\ref{tab:axioms}): every theorem uses only axioms from \texttt{\{propext, Quot.sound\}}, with zero \texttt{sorryAx}, zero \texttt{Classical.choice}, and zero \texttt{Lean.ofReduceBool}. GitHub Actions CI runs Layers~1--4 from scratch on every commit.\par}
+\end{enumerate}
+
+\begin{table}[ht]
+\centering
+\caption{Complete Lean~4.36.0 \texttt{\#print axioms} audit across all $11$ exported theorems (\texttt{-DwarningAsError=true}, zero Mathlib).}
+\label{tab:axioms}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Lean Theorem (\texttt{RiisGuessing.*}) & Mathematical Content & Exact Axiom Set \\
+\midrule
+\texttt{autRMinus\_valid}, \texttt{autRL\_valid} & All $8$/$12$ permutations preserve $R^-$/$R^L$ & \texttt{[propext]} \\
+\texttt{orbitsRMinus\_valid}, \texttt{orbitsRL\_valid} & $186$/$148$ exact subset orbit tables & \texttt{[propext]} \\
+\texttt{riis\_R\_minus\_world\_record} & $2217\,H(V) \le 14836\,U$ ($4$-block $R^-$) & \texttt{[propext, Quot.sound]} \\
+\texttt{riis\_R\_minus\_3block\_record} & $237\,H(V) \le 1586\,U$ ($3$-block $R^-$) & \texttt{[propext, Quot.sound]} \\
+\texttt{verified\_primal\_RMinus\_zero\_gap} & Primal $h^*(V)=\frac{29672}{4434}$, all $L_k=0$ & \texttt{[propext]} \\
+\texttt{riis\_R\_L\_single\_block\_359\_53} & $53\,H(V) \le 359\,U$ (single-block $R^L$) & \texttt{[propext, Quot.sound]} \\
+\texttt{riis\_R\_minus\_ingleton\_collapse} & $3\,H(V) \le 20\,U$ ($1$-Ingleton $R^-$) & \texttt{[propext, Quot.sound]} \\
+\texttt{riis\_R\_L\_ingleton\_collapse} & $4\,H(V) \le 27\,U$ ($1$-Ingleton $R^L$) & \texttt{[propext, Quot.sound]} \\
+\texttt{headline\_strict\_improvements} & Exact rational ordering \& IC gaps & \texttt{[]} (none) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion and Open Problems}
+\label{sec:discussion}
+
+Our results narrow the uncertainty interval for Riis's $10$-vertex graph $R^-$ to
+\[
+  \frac{20}{3} \;\le\; \gn(R^-) \;\le\; \frac{14836}{2217}
+  \qquad\Big(\text{gap } \frac{56}{2217} \approx 0.025259\Big),
+\]
+and equivalently $\frac{7334}{2217} \le \betaIC(R^-) \le \frac{10}{3}$, while demonstrating that anti-greedy multi-block Copy-Lemma coupling can break long-standing bounds even when newly added blocks appear weak in isolation. Three natural open questions emerge:
+\begin{enumerate}[label=\arabic*.,nosep]
+  \item \textbf{Tightening $\gn(R^-)$ further:} Because our exact primal witness $h^*$ violates multiple conditional Ingleton inequalities (including the singleton inequality of Theorem~\ref{thm:ingleton-collapse}(i)), targeting $h^*$ directly with anti-greedy portfolios of $14$- and $15$-variable Copy-Lemma blocks---or nested Ahlswede--K\"orner / Copy-Lemma hybrids---should yield further exact rational improvements toward $\frac{20}{3}$.
+  \item \textbf{Breaking the $\frac{359}{53}$ rigidity face on $R^L$:} Overcoming the optimal-face degeneracy documented in Section~\ref{sec:RL} likely requires coupling multiple simultaneous $14$- or $15$-variable extensions whose cuts jointly separate the entire $\frac{359}{53}$ optimal face rather than individual extreme points.
+  \item \textbf{Non-linear lower bounds:} Theorem~\ref{thm:ingleton-collapse} proves that any lower bound exceeding $\frac{20}{3}$ on $R^-$ or $\frac{27}{4}$ on $R^L$ must be strictly non-linear. Determining whether $\gn(R^-) = \frac{20}{3}$ and $\gn(R^L) = \frac{27}{4}$ (or constructing a non-linear strategy beating either fractional clique cover) remains one of the most compelling open problems in graph guessing games and index coding.
+\end{enumerate}
+
+\section*{Reproducibility Statement}
+All exact integer certificates, the pure-stdlib zero-float verifier, the $26$-test \texttt{pytest} suite, the complete standalone pure-\texttt{Init} Lean~4.36.0 project, and the manuscript sources are openly archived under the MIT license at:
+\begin{center}
+  \url{https://github.com/lluiseriksson/riis-guessing-number-records}
+\end{center}
+
+{\raggedright
+\begin{thebibliography}{99}
+
+\bibitem{baber2017graph}
+R.~Baber, D.~Christofides, A.~N.~Dang, E.~R.~Vaughan, and S.~Riis,
+\emph{Graph guessing games and non-Shannon information inequalities},
+IEEE Transactions on Information Theory \textbf{63} (2017), no.~7, 4257--4267.
+\href{https://doi.org/10.1109/TIT.2016.2628819}{doi:10.1109/TIT.2016.2628819}.
+
+\bibitem{baryossef2011index}
+Z.~Bar-Yossef, Y.~Birk, T.~S.~Jayram, and T.~Kol,
+\emph{Index coding with side information},
+IEEE Transactions on Information Theory \textbf{57} (2011), no.~3, 1479--1494.
+\href{https://doi.org/10.1109/TIT.2010.2103753}{doi:10.1109/TIT.2010.2103753}.
+
+\bibitem{blasiak2013broadcasting}
+A.~Blasiak, R.~Kleinberg, and E.~Lubetzky,
+\emph{Broadcasting with side information: Bounding and approximating the broadcast rate},
+IEEE Transactions on Information Theory \textbf{59} (2013), no.~9, 5811--5823.
+\href{https://doi.org/10.1109/TIT.2013.2264472}{doi:10.1109/TIT.2013.2264472}.
+
+\bibitem{christofides2011guessing}
+D.~Christofides and K.~Markstr\"om,
+\emph{The guessing number of undirected graphs},
+Electronic Journal of Combinatorics \textbf{18} (2011), no.~1, Paper~P192, 19~pp.
+
+\bibitem{dougherty2006six}
+R.~Dougherty, C.~Freiling, and K.~Zeger,
+\emph{Six new non-Shannon information inequalities},
+in Proc.\ 2006 IEEE International Symposium on Information Theory (ISIT), pp.~233--236, 2006.
+
+\bibitem{dougherty2011non}
+R.~Dougherty, C.~Freiling, and K.~Zeger,
+\emph{Non-Shannon information inequalities in four random variables},
+arXiv:1104.3602, 2011.
+
+\bibitem{farras2020improving}
+O.~Farr\`as, T.~Kaced, S.~Mart\'in, and C.~Padr\'o,
+\emph{Improving the linear programming technique in the search for lower bounds in secret sharing},
+IEEE Transactions on Information Theory \textbf{66} (2020), no.~11, 7088--7100.
+
+\bibitem{gurpinar2024bounds}
+E.~G\"urp\i nar,
+\emph{Bounds on guessing numbers and secret sharing combining information theory methods},
+Kybernetika \textbf{60} (2024), no.~5, 553--575.
+\href{https://doi.org/10.14736/kyb-2024-5-0553}{doi:10.14736/kyb-2024-5-0553}.
+
+\bibitem{gurpinar2019copy}
+E.~G\"urp\i nar and A.~Romashchenko,
+\emph{How to use undiscovered information inequalities: Direct applications of the copy lemma},
+in Proc.\ 2019 IEEE International Symposium on Information Theory (ISIT), pp.~1377--1381, 2019.
+\href{https://doi.org/10.1109/ISIT.2019.8849309}{doi:10.1109/ISIT.2019.8849309}.
+
+\bibitem{ingleton1971representation}
+A.~W.~Ingleton,
+\emph{Representation of matroids},
+in \emph{Combinatorial Mathematics and its Applications} (D.~J.~A.~Welsh, ed.),
+Academic Press, London, 1971, pp.~149--167.
+
+\bibitem{kaced2013equivalence}
+T.~Kaced,
+\emph{Equivalence of two proof techniques for non-Shannon-type inequalities},
+in Proc.\ 2013 IEEE International Symposium on Information Theory (ISIT), pp.~236--240, 2013.
+
+\bibitem{matus2007infinitely}
+F.~Mat\'u\v{s},
+\emph{Infinitely many information inequalities},
+in Proc.\ 2007 IEEE International Symposium on Information Theory (ISIT), pp.~41--44, 2007.
+\href{https://doi.org/10.1109/ISIT.2007.4557201}{doi:10.1109/ISIT.2007.4557201}.
+
+\bibitem{riis2007information}
+S.~Riis,
+\emph{Information flows, graphs and their guessing numbers},
+Electronic Journal of Combinatorics \textbf{14} (2007), no.~1, Paper~R44, 17~pp.
+
+\bibitem{zhang1998characterization}
+Z.~Zhang and R.~W.~Yeung,
+\emph{On characterization of entropy function via information inequalities},
+IEEE Transactions on Information Theory \textbf{44} (1998), no.~4, 1440--1452.
+
+\end{thebibliography}
+}
+
+\end{document}
+

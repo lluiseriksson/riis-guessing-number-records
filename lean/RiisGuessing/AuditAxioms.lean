@@ -1,0 +1,13 @@
+import RiisGuessing.MainTheorems
+
+#print axioms RiisGuessing.autRMinus_valid
+#print axioms RiisGuessing.autRL_valid
+#print axioms RiisGuessing.orbitsRMinus_valid
+#print axioms RiisGuessing.orbitsRL_valid
+#print axioms RiisGuessing.riis_R_minus_world_record
+#print axioms RiisGuessing.riis_R_minus_3block_record
+#print axioms RiisGuessing.verified_primal_RMinus_zero_gap
+#print axioms RiisGuessing.riis_R_L_single_block_359_53
+#print axioms RiisGuessing.riis_R_minus_ingleton_collapse
+#print axioms RiisGuessing.riis_R_L_ingleton_collapse
+#print axioms RiisGuessing.headline_strict_improvements

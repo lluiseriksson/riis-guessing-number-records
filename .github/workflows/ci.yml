@@ -1,0 +1,46 @@
+name: Verify Certificates and Lean 4.36.0 Proofs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  python-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pytest and sympy
+        run: python -m pip install --upgrade pip pytest sympy
+      - name: Layer 1 — Pure-stdlib zero-float verifier + AST purity
+        run: python src/verify_zero_float.py --check-ast
+      - name: Layer 2 — Adversarial & SymPy pytest suite (-W error)
+        run: pytest -q -W error
+
+  lean-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and Lean 4.36.0
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Layer 3 — Standalone pure-Init Lean 4.36.0 build (-DwarningAsError=true)
+        working-directory: lean
+        run: lake build
+      - name: Layer 4 — Strict axiom audit (0 sorryAx, 0 Classical.choice, 0 ofReduceBool)
+        working-directory: lean
+        run: |
+          OUT=$(lake env lean RiisGuessing/AuditAxioms.lean)
+          echo "$OUT"
+          if echo "$OUT" | grep -E "sorryAx|Classical\.choice|ofReduceBool"; then
+            echo "FORBIDDEN AXIOM DETECTED"
+            exit 1
+          fi
+          COUNT=$(echo "$OUT" | grep -c "RiisGuessing\.")
+          echo "Verified $COUNT audited theorems with strictly constructive axioms."
+          test "$COUNT" -eq 11

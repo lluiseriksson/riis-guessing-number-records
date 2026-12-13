@@ -1,0 +1,7 @@
+name = "RiisGuessing"
+version = "0.1.0"
+defaultTargets = ["RiisGuessing"]
+
+[[lean_lib]]
+name = "RiisGuessing"
+moreLeanArgs = ["-DwarningAsError=true"]
