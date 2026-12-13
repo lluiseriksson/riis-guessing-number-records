@@ -108,7 +108,7 @@ and the $3$-block certificate yields $\betaIC(R^-) \ge \frac{784}{237} \approx 3
 
 \begin{theorem}[Exact Zero Primal--Dual Gap on the $4$-Cut Cone]
 \label{thm:primal-zero-gap}
-There exists an explicit $\Aut(R^-)$-invariant rational polymatroid $h^* \in \frac{1}{4434}\ZZ_{\ge 0}^{186}$ (printed in full in Appendix~\ref{app:certs}) satisfying all $1024$ symmetry constraints, unit bounds $h^*(\{v\}) \le 1$, sight equalities $h^*(\{v\} \cup N^-(v)) = h^*(N^-(v))$, all $10$ elemental monotonicity inequalities, all $11{,}520$ elemental submodularity inequalities, and exact equality $L_k(h^*) = 0$ on all four non-Shannon lemmas $L_1, L_2, L_3, L_4$ of Theorem~\ref{thm:Rminus-4block}, with $h^*(V) = \frac{29672}{4434} = \frac{14836}{2217}$. Hence $\frac{14836}{2217}$ is the exact sharp optimum of the $4$-cut cone $\Gamma_{10}^{\Aut} \cap \{L_1, L_2, L_3, L_4 \le 0\}$. Moreover, because the full $4$-block Copy-Lemma cone $\mathcal{C}(B_1,B_2,B_3,B_4) \subseteq \Gamma_{10}^{\Aut} \cap \{L_1,L_2,L_3,L_4 \le 0\}$ attains the identical exact rational LP optimum $\frac{14836}{2217}$ (Table~\ref{tab:ablation}), the four explicit inequalities $L_1,\dots,L_4$ already capture the full strength of all four Copy-Lemma blocks simultaneously.
+There exists an explicit $\Aut(R^-)$-invariant rational polymatroid $h^* \in \frac{1}{4434}\ZZ_{\ge 0}^{186}$ (printed in full in Appendix~\ref{app:certs}) satisfying all $1024$ symmetry constraints, unit bounds $h^*(\{v\}) \le 1$, sight equalities $h^*(\{v\} \cup N^-(v)) = h^*(N^-(v))$, all $10$ elemental monotonicity inequalities, all $11{,}520$ elemental submodularity inequalities, and exact equality $L_k(h^*) = 0$ on all four non-Shannon lemmas $L_1, L_2, L_3, L_4$ of Theorem~\ref{thm:Rminus-4block}, with $h^*(V) = \frac{29672}{4434} = \frac{14836}{2217}$. Hence $\frac{14836}{2217}$ is the exact sharp optimum of the $4$-cut cone $\Gamma_{10}^{\Aut} \cap \{L_1, L_2, L_3, L_4 \le 0\}$ (verified in Lean~4.36.0). Furthermore, exact rational LP evaluation of the full $4$-block Copy-Lemma cone $\mathcal{C}(B_1,B_2,B_3,B_4) \subseteq \Gamma_{10}^{\Aut} \cap \{L_1,L_2,L_3,L_4 \le 0\}$ in Table~\ref{tab:ablation} attains the identical optimum $\frac{14836}{2217}$, confirming that these four cuts already capture the full strength of all four Copy-Lemma blocks.
 \end{theorem}
 
 \begin{theorem}[Compact Single-Block Certificate on $R^L$]
@@ -230,9 +230,9 @@ Let $G = (V, E)$ be a directed sight graph with automorphism group $\Gamma = \Au
 \begin{proof}
 For~(i), independence across $g \in \Gamma$ gives $H_s(Y_A) = \sum_{g \in \Gamma} H_s(X^{(g)}_{g(A)}) = \sum_{g \in \Gamma} H_s(X_{g(A)})$; dividing by $\log_s(s^{|\Gamma|}) = |\Gamma|$ yields $h_Y(A) = \frac{1}{|\Gamma|} \sum_{g \in \Gamma} H_s(X_{g(A)})$. Since $g(V) = V$ and $g(\{v\} \cup N^-(v)) = \{g(v)\} \cup N^-(g(v))$ for every $g \in \Gamma$, we immediately obtain $h_Y(V) = H_s(X_V)$, $h_Y(\{v\}) \le 1$, $h_Y(\{v\} \cup N^-(v)) = h_Y(N^-(v))$, and $h_Y(g'(A)) = h_Y(A)$ by reindexing the sum over $\Gamma$.
 
-For~(ii), fix $k \in \{1,\dots,K\}$ and let $B_k$ consist of copy steps $(Z_1 \mapsto Z_1' \text{ over } W_1), \dots, (Z_m \mapsto Z_m' \text{ over } W_m)$ applied sequentially starting from $U_0 = V$. By induction on $r = 1,\dots,m$, applying the standard Copy Lemma~\cite{zhang1998characterization,dougherty2011non} to the finite discrete random vector $U_{r-1}$ yields a joint discrete random vector $U_r = (U_{r-1}, Z_r')$ extending the law of $U_{r-1}$ such that:
+For~(ii), fix $k \in \{1,\dots,K\}$ and let $B_k$ consist of sequential $F$-copy steps $(Z_1; F_1), \dots, (Z_m; F_m)$ starting from $U_0 = V$. Following the standard notation of~\cite{dougherty2011non,gurpinar2024bounds}, at step $r$ we are given disjoint subsets $Z_r, F_r \subseteq U_{r-1}$ (the copied set $Z_r$ and the \emph{dropped/forgotten} set $F_r$) and define the \emph{conditioning set} as their complement $W_r := U_{r-1} \setminus (Z_r \cup F_r)$. By induction on $r = 1,\dots,m$, applying the standard Copy Lemma~\cite{zhang1998characterization,dougherty2011non} to the finite discrete random vector $U_{r-1}$ yields a joint discrete random vector $U_r = (U_{r-1}, Z_r')$ extending the law of $U_{r-1}$ such that:
 \begin{enumerate}[label=(\alph*),nosep]
-  \item $Z_r' \perp\!\!\!\perp U_{r-1} \mid W_r$, giving the conditional-independence entropy equality $H(A \cup B) + H(A \cap B) = H(A) + H(B)$ for $A = Z_r' \cup W_r$ and $B = U_{r-1}$ (where $A \cap B = W_r$);
+  \item $Z_r' \perp\!\!\!\perp (Z_r \cup F_r) \mid W_r$ (equivalently $Z_r' \perp\!\!\!\perp U_{r-1} \mid W_r$), giving the conditional-independence entropy equality $H(Z_r' \cup W_r) + H(U_{r-1}) - H(U_{r-1} \cup Z_r') - H(W_r) = 0$;
   \item $(Z_r', W_r) \stackrel{d}{=} (Z_r, W_r)$, so every subset $S \subseteq Z_r \cup W_r$ has the exact same entropy as its counterpart $\psi_r(S) \subseteq Z_r' \cup W_r$ obtained by swapping each variable in $Z_r$ with its copy in $Z_r'$.
 \end{enumerate}
 Crucially, within block $B_k$, three distinct kinds of subset-entropy identifications are used and remain strictly separated: (1)~$\Gamma$-invariance $h^{(k)}(g(A)) = h^{(k)}(A)$ is invoked \emph{exclusively on base subsets} $A \subseteq V$, where $h^{(k)}|_V = h_Y$ is already $\Gamma$-invariant by~(i) (automorphisms of $G$ are \emph{never} applied to copied variables outside $V$); (2)~copied-variable identifications use \emph{only} the marginal equality~(b) on subsets contained in $Z_r \cup W_r$ (which is valid for every $r$ because the marginal law of $U_r$ is preserved by all subsequent copy steps $r+1,\dots,m$); and (3)~base sight functional dependencies $h^{(k)}(N^-(v) \cup \{v\}) = h^{(k)}(N^-(v))$ propagate both to supersets via Lemma~\ref{lem:fd-closure} and to copied variables via~(b) whenever $\{v\} \cup N^-(v) \subseteq Z_r \cup W_r$. Every equivalence class used in our certificates is explicitly verified as a finite chain of these three atomic rewrites (\texttt{Aut} on $A \subseteq V$, \texttt{CopyEq} via~(b), and \texttt{FD} via Lemma~\ref{lem:fd-closure}). Hence $h^{(k)}$ satisfies all axioms of \texttt{BlockModel} agreeing with $h_Y$ on $2^V$, yielding $L_k(h_Y) \le 0$ for each $k$ independently without constructing any joint distribution coupling $Z^{(1)}, \dots, Z^{(K)}$ simultaneously. Statement~(iii) then follows immediately by taking the nonnegative linear combination of the master certificate evaluated at $h_Y$.
@@ -265,12 +265,12 @@ This block-decomposed pipeline produces a compact total proof for Theorem~\ref{t
 
 \subsection{The Four Explicit Non-Shannon Lemmas on \texorpdfstring{$R^-$}{R-}}
 
-We write $H(s_1 s_2 \cdots s_r)$ as compact shorthand for $h(\{s_1, s_2, \dots, s_r\})$ (with $10$ written as $\overline{10}$ when adjacent to other digits, or separated by commas when $10$ appears). In $1$-based vertex numbering, the four Copy-Lemma blocks are:
+We write $H(s_1 s_2 \cdots s_r)$ as compact shorthand for $h(\{s_1, s_2, \dots, s_r\})$ (with comma-separated indices whenever $10$ appears). As defined in Proposition~\ref{prop:symmetrization}, each copy step $(Z; F)$ denotes an \emph{$F$-copy of $Z$} over the complementary conditioning set $W = U \setminus (Z \cup F)$ (so the new copy $Z'$ satisfies $(Z', W) \stackrel{d}{=} (Z, W)$ and $Z' \perp\!\!\!\perp U \mid W$, dropping only $F$ from the marginal equivalence). In $1$-based vertex numbering, the four Copy-Lemma blocks on $R^-$ are:
 \begin{itemize}[nosep]
-  \item $B_1$ (\texttt{1a}, $n=11$, from~\cite{gurpinar2024bounds}): copy $\{2\}$ over $\{3\}$ (new variable $11$).
-  \item $B_2$ (\texttt{1b}, $n=13$, from~\cite{gurpinar2024bounds}): copy $\{4,5\}$ over $\{10\}$ (new variables $11,12$), then copy $\{7\}$ over $\{11,5,10\}$ (new variable $13$).
-  \item $B_3$ (\texttt{1c}, $n=13$, from~\cite{gurpinar2024bounds}): copy $\{6,7\}$ over $\emptyset$ (new variables $11,12$), then copy $\{8\}$ over $\{7,12\}$ (new variable $13$).
-  \item $B_4$ (\texttt{orb12}, $n=13$, \textbf{new}): copy $\{2,4\}$ over $\{10\}$ (new variables $11,12$), then copy $\{7\}$ over $\{4,12,10\}$ (new variable $13$).
+  \item $B_1$ (\texttt{1a}, $n=11$, from~\cite{gurpinar2024bounds}): $\{3\}$-copy of $\{2\}$ to $\{11\}$ (conditioning set $W_1 = V \setminus \{2,3\} = \{1,4,5,6,7,8,9,10\}$).
+  \item $B_2$ (\texttt{1b}, $n=13$, from~\cite{gurpinar2024bounds}): $\{10\}$-copy of $\{4,5\}$ to $\{11,12\}$ ($W_1 = \{1,2,3,6,7,8,9\}$), then $\{5,10,11\}$-copy of $\{7\}$ to $\{13\}$ ($W_2 = \{1,2,3,4,6,8,9,12\}$).
+  \item $B_3$ (\texttt{1c}, $n=13$, from~\cite{gurpinar2024bounds}): $\emptyset$-copy of $\{6,7\}$ to $\{11,12\}$ ($W_1 = \{1,2,3,4,5,8,9,10\}$), then $\{7,12\}$-copy of $\{8\}$ to $\{13\}$ ($W_2 = \{1,2,3,4,5,6,9,10,11\}$).
+  \item $B_4$ (\texttt{orb12}, $n=13$, \textbf{new}): $\{10\}$-copy of $\{2,4\}$ to $\{11,12\}$ ($W_1 = \{1,3,5,6,7,8,9\}$), then $\{4,10,12\}$-copy of $\{7\}$ to $\{13\}$ ($W_2 = \{1,2,3,5,6,8,9,11\}$).
 \end{itemize}
 
 The four exact integer non-Shannon inequalities certified by $B_1, B_2, B_3, B_4$ are:
@@ -296,22 +296,22 @@ Table~\ref{tab:blocks} summarizes the exact certificate complexity of every Copy
 
 \begin{table}[ht]
 \centering
-\caption{Exact integer certificate statistics for all Copy-Lemma blocks and Master proofs.}
+\caption{Exact integer certificate statistics for all Copy-Lemma blocks and Master proofs. Each copy step $(Z; F)$ denotes an $F$-copy of $Z$ over conditioning set $W = U \setminus (Z \cup F)$ ($1$-based indices).}
 \label{tab:blocks}
 \scriptsize
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}llcccccc@{}}
 \toprule
-Certificate / Lemma & Copy Steps ($1$-based) / Bound & $n$ & $D$ & Sub.+Mono. & CI/Eq. & Supp./Extra & Master Wt. \\
+Certificate / Lemma & $F$-Copy Steps $(Z; F)$ / Bound & $n$ & $D$ & Sub.+Mono. & CI/Eq. & Supp./Extra & Master Wt. \\
 \midrule
-$R^-$ $L_1$ (\texttt{1a}) & $([2] \mid [3])$ & $11$ & $1$ & $12$ & $1$ & $19$ & $150$ ($18$) \\
-$R^-$ $L_2$ (\texttt{1b}) & $([4,5]\mid[10]), ([7]\mid[11,5,10])$ & $13$ & $1$ & $27$ & $2$ & $9$ & $36$ (---) \\
-$R^-$ $L_3$ (\texttt{1c}) & $([6,7]\mid\emptyset), ([8]\mid[7,12])$ & $13$ & $2$ & $19$ & $2$ & $14$ & $88$ ($8$) \\
-$R^-$ $L_4$ (\texttt{orb12}) & $([2,4]\mid[10]), ([7]\mid[4,12,10])$ & $13$ & $1$ & $32$ & $2$ & $8$ & $9$ ($3$) \\
+$R^-$ $L_1$ (\texttt{1a}) & $([2]; [3])$ & $11$ & $1$ & $12$ & $1$ & $19$ & $150$ ($18$) \\
+$R^-$ $L_2$ (\texttt{1b}) & $([4,5]; [10]), ([7]; [5,10,11])$ & $13$ & $1$ & $27$ & $2$ & $9$ & $36$ (---) \\
+$R^-$ $L_3$ (\texttt{1c}) & $([6,7]; \emptyset), ([8]; [7,12])$ & $13$ & $2$ & $19$ & $2$ & $14$ & $88$ ($8$) \\
+$R^-$ $L_4$ (\texttt{orb12}) & $([2,4]; [10]), ([7]; [4,10,12])$ & $13$ & $1$ & $32$ & $2$ & $8$ & $9$ ($3$) \\
 $R^-$ $4$-blk Master & $\frac{29672}{4434} = \frac{14836}{2217}$ & $10$ & --- & $146{+}1$ & $4$ & $3$ u., $4$ lem. & $158$ terms \\
 $R^-$ $3$-blk Master & $\frac{3172}{474} = \frac{1586}{237}$ & $10$ & --- & $124{+}1$ & $4$ & $3$ u., $3$ lem. & $135$ terms \\
 \midrule
-$R^L$ \texttt{RL\_c2} (\texttt{RL\,1a}) & $([4,5]\mid\emptyset),([5]\mid[1,4,11]),([1]\mid[4,11])$ & $14$ & $1$ & $25$ & $3$ & $7$ & $2$ \\
+$R^L$ \texttt{RL\_c2} (\texttt{RL\,1a}) & $([4,5];\emptyset),([5];[1,4,11]),([1];[4,11])$ & $14$ & $1$ & $25$ & $3$ & $7$ & $2$ \\
 $R^L$ \texttt{RL\_c3} (\texttt{RL\,1a}) & same block \texttt{RL\,1a} & $14$ & $2$ & $19$ & $3$ & $7$ & $4$ \\
 $R^L$ $1$-blk Master & $\frac{718}{106} = \frac{359}{53}$ & $10$ & --- & $49{+}1$ & $4$ & $3$ u., $2$ lem. & $59$ terms \\
 \midrule
@@ -352,7 +352,7 @@ Table~\ref{tab:ablation} exposes three striking structural phenomena relevant to
 \begin{enumerate}[label=\textbf{(\arabic*)},leftmargin=*,nosep]
   \item \textbf{Anti-Greedy Coupling Synergy.} Ranked by standalone strength, \texttt{orb12} is by far the \emph{weakest} of the four blocks: alone it achieves only $\frac{248}{37} \approx 6.702703$ (closing merely $22.9\%$ of the gap between Shannon $\frac{114}{17}$ and G\"urp\i nar $\frac{1847}{276}$, compared with $85.6\%$ for $1a$, $75.3\%$ for $1b$, and $90.6\%$ for $1c$). Any standard greedy search that filters candidate Copy-Lemma blocks by individual bound improvement would discard \texttt{orb12} immediately. Yet pairing \texttt{orb12} with $\{1a, 1c\}$ cuts deeper than pairing $1b$ with $\{1a, 1c\}$ ($\frac{1586}{237} < \frac{1847}{276}$), and all four blocks exhibit strict $4$-way synergy: removing \emph{any} single block from $\{1a, 1b, 1c, \texttt{orb12}\}$ strictly worsens the bound.
   \item \textbf{Conditional Redundancy Collapse.} Without $1c$, adding $1b$ to $\{1a, \texttt{orb12}\}$ produces \emph{zero} improvement ($\{1a, \texttt{orb12}\}$ and $\{1a, 1b, \texttt{orb12}\}$ tie identically at $\frac{937}{140}$); yet once $1c$ is present, $1b$ drops the bound from $\frac{1586}{237}$ to $\frac{14836}{2217}$.
-  \item \textbf{Strongest Single Copy-Lemma Block.} In our broader $14$-variable sweep on $R^-$, the $3$-step block $([4,5]\mid\emptyset),\; ([5]\mid [1,4,11]),\; ([1]\mid [4,11])$ (the exact same copy-step template as \texttt{RL~1a} on $R^L$) achieves $\frac{2242}{335} \approx 6.692537$ \emph{alone}---strictly surpassing every individual G\"urp\i nar block as well as Baber et al.'s entire $214$-inequality DFZ bound $\frac{59767}{8929} \approx 6.693583$. (We also observed a distinct $13$-variable block $([2,3]\mid [9]),\, ([6]\mid [3,12,9])$ matching $\frac{1586}{237}$ when coupled with $\{1a, 1b, 1c\}$.)
+  \item \textbf{Strongest Single Copy-Lemma Block.} In our broader $14$-variable sweep on $R^-$, the $3$-step block $([4,5];\emptyset),\; ([5]; [1,4,11]),\; ([1]; [4,11])$ (the exact same $F$-copy template as \texttt{RL~1a} on $R^L$) achieves $\frac{2242}{335} \approx 6.692537$ \emph{alone}---strictly surpassing every individual G\"urp\i nar block as well as Baber et al.'s entire $214$-inequality DFZ bound $\frac{59767}{8929} \approx 6.693583$. (We also observed a distinct $13$-variable block $([2,3]; [9]),\, ([6]; [3,9,12])$ matching $\frac{1586}{237}$ when coupled with $\{1a, 1b, 1c\}$.)
 \end{enumerate}
 
 \subsection{Exact Zero Primal--Dual Gap Witness (Proof of Theorem~\ref{thm:primal-zero-gap})}
@@ -370,7 +370,7 @@ Thus no further linear combination of base Shannon inequalities and $L_1, \dots,
 
 \subsection{Proof of Theorem~\ref{thm:RL-1block}: Redundancy of G\"urp\i nar's Second Block}
 
-G\"urp\i nar~\cite{gurpinar2024bounds} reproved Baber et al.'s DFZ bound $\gn(R^L) \le \frac{359}{53}$ using two $14$-variable $3$-step Copy-Lemma blocks (\texttt{RL~1a} and \texttt{RL~1b}). Running our block-decomposed separator on $R^L$ reveals that \texttt{RL~1a} alone---copying $([4,5]\mid\emptyset)$ to $(11,12)$, then $([5]\mid [1,4,11])$ to $13$, then $([1]\mid [4,11])$ to $14$---generates two ultra-sparse $7$-term non-Shannon inequalities sharing the \emph{exact same} $7$-orbit support:
+G\"urp\i nar~\cite{gurpinar2024bounds} reproved Baber et al.'s DFZ bound $\gn(R^L) \le \frac{359}{53}$ using two $14$-variable $3$-step Copy-Lemma blocks (\texttt{RL~1a} and \texttt{RL~1b}). Running our block-decomposed separator on $R^L$ reveals that \texttt{RL~1a} alone---applying the three $F$-copy steps $([4,5];\emptyset)$ to $\{11,12\}$ ($W_1 = \{1,2,3,6,7,8,9,10\}$), then $([5];[1,4,11])$ to $\{13\}$ ($W_2 = \{2,3,6,7,8,9,10,12\}$), then $([1];[4,11])$ to $\{14\}$ ($W_3 = \{2,3,5,6,7,8,9,10,12,13\}$)---generates two sparse $7$-term non-Shannon inequalities sharing the exact same $7$-orbit support:
 \begin{align}
   L^{\mathrm{RL}}_1:\quad & -5H(245789) + 19H(1245789) - 8H(2345789) + 6H(1,2,4,8,9,10) \nonumber\\
   & + 5H(2,3,5,8,9,10) - 22H(1,2,3,5,8,9,10) + 5H(2,3,4,5,8,9,10) \;\le\; 0, \label{eq:RL1}\\
@@ -384,8 +384,8 @@ Lemma~\eqref{eq:RL1} is certified by just $25$ submodularity inequalities and $3
 We conducted a systematic multi-regime Benders search to test whether $\frac{359}{53}$ on $R^L$ can be strictly improved by larger or alternative Copy-Lemma extensions. Across all tested families, the optimal objective value remained strictly pinned at $\frac{359}{53}$:
 \begin{itemize}[nosep]
   \item all $246$ distinct $11$-variable single-copy blocks on $R^L$ (none improves below $\frac{359}{53}$, and individually all stay $\ge \frac{61}{9} \approx 6.7778$);
-  \item $42$ targeted $12$-variable $2$-copy blocks, including $([1,2]\mid [5])$ which strictly separates one extreme point of the $\frac{359}{53}$ optimal face (violation $2.98 \times 10^{-3}$) without lowering the optimal objective value;
-  \item $39$ $13$-variable $2$-step blocks, $18$ triple-copy ($|Z|=3$) extensions (including $([1,2,5]\mid \emptyset)$, which trims violated Ingleton orbits on the optimal face from $10$ down to $3$ without lowering $\frac{359}{53}$), and $26$ $14$-variable $3$-step / triple+single / double-pair blocks;
+  \item $42$ targeted $12$-variable $2$-copy blocks, including $([1,2]; [5])$ which strictly separates one extreme point of the $\frac{359}{53}$ optimal face (violation $2.98 \times 10^{-3}$) without lowering the optimal objective value;
+  \item $39$ $13$-variable $2$-step blocks, $18$ triple-copy ($|Z|=3$) extensions (including $([1,2,5]; \emptyset)$, which trims violated Ingleton orbits on the optimal face from $10$ down to $3$ without lowering $\frac{359}{53}$), and $26$ $14$-variable $3$-step / triple+single / double-pair blocks;
   \item all $4$-variable ($66$ active cuts) and $5$-variable all-orientation Benders scans over the $\frac{359}{53}$ optimal face.
 \end{itemize}
 Geometrically, this reveals a higher-dimensional \emph{optimal face degeneracy} at $\frac{359}{53}$: several Copy-Lemma blocks slice individual extreme points off the optimal hyperplane $H(V) = \frac{359}{53}$, yet other feasible polymatroids remain on that hyperplane unless simultaneously cut by deeper (e.g., $\ge 15$-variable or multi-copy triple) extensions. We explicitly distinguish this empirical audit from our kernel-verified theorems: it does not prove that $\frac{359}{53}$ is unbeatable by all Copy-Lemma extensions, only that it exhibits strong rigidity across standard $11$--$14$-variable regimes.
@@ -480,16 +480,18 @@ All exact integer certificates, the pure-stdlib zero-float verifier, the $26$-te
 \section{Complete Proof of \texorpdfstring{$L_4$}{L4} and Full 186-Orbit Primal Witness}
 \label{app:certs}
 
-To make the primary new certificates directly inspectable within the manuscript itself, we print (i)~the complete $34$-term exact integer Copy-Lemma derivation of our new $8$-term non-Shannon lemma $L_4$~\eqref{eq:L4} on block $B_4$ (\texttt{orb12}: $1$-based copy steps $([2,4]\mid[10])$ to $(11,12)$ and $([7]\mid[4,12,10])$ to $13$, with $\text{scale } D=1$), and (ii)~the complete $186$-orbit exact integer primal witness $4434\,h^*$ certifying Theorem~\ref{thm:primal-zero-gap}.
+To make the primary new certificates directly inspectable within the manuscript itself, we print (i)~the complete $34$-term exact integer Copy-Lemma derivation of our new $8$-term non-Shannon lemma $L_4$~\eqref{eq:L4} on block $B_4$ (\texttt{orb12}: $1$-based $F$-copy steps $([2,4];[10])$ to $\{11,12\}$ over conditioning set $W_1 = U_0 \setminus \{2,4,10\} = \{1,3,5,6,7,8,9\}$, and $([7];[4,10,12])$ to $\{13\}$ over conditioning set $W_2 = U_1 \setminus \{4,7,10,12\} = \{1,2,3,5,6,8,9,11\}$, with $\text{scale } D=1$), and (ii)~the complete $186$-orbit exact integer primal witness $4434\,h^*$ certifying Theorem~\ref{thm:primal-zero-gap}.
 
 \subsection{Exact 34-Term Integer Copy-Lemma Proof of \texorpdfstring{$L_4$}{L4}}
 
-In block $B_4$ ($13$ variables), summing the $32$ weighted elemental submodularity inequalities in Table~\ref{tab:L4proof} (where $I(X_i; X_j \mid S) = H(S \cup \{i\}) + H(S \cup \{j\}) - H(S \cup \{i,j\}) - H(S) \ge 0$, written in $1$-based indices) together with the two conditional-independence equalities
+In block $B_4$ ($13$ variables), summing the $32$ weighted elemental submodularity inequalities in Table~\ref{tab:L4proof} (where $I(X_i; X_j \mid S) = H(S \cup \{i\}) + H(S \cup \{j\}) - H(S \cup \{i,j\}) - H(S) \ge 0$, written in $1$-based indices) together with the two exact conditional-independence equalities $H(Z_r' \cup W_r) + H(U_{r-1}) - H(U_r) - H(W_r) = 0$ for $r=1,2$:
 \begin{align*}
   12\Big[&H(1,3,5,6,7,8,9,11,12) + H(1,\dots,10) \\
-        &- H(1,\dots,12) - H(1,3,5,6,7,8,9)\Big] = 0,\\
+        &- H(1,\dots,12) - H(1,3,5,6,7,8,9)\Big] = 0
+  \qquad (Z_1'=\{11,12\},\; W_1=\{1,3,5,6,7,8,9\}),\\
   4\Big[&H(1,2,3,5,6,8,9,11,13) + H(1,\dots,12) \\
-       &- H(1,\dots,13) - H(1,2,3,5,6,8,9,11)\Big] = 0,
+       &- H(1,\dots,13) - H(1,2,3,5,6,8,9,11)\Big] = 0
+  \qquad (Z_2'=\{13\},\; W_2=\{1,2,3,5,6,8,9,11\}),
 \end{align*}
 and collapsing equivalent subset entropies via atomic $\Aut(R^-)$ (base subsets only), sight functional-dependency closure (Lemma~\ref{lem:fd-closure}), and Copy-Lemma marginal equalities yields exact algebraic cancellation to $-L_4 \ge 0$, i.e., $L_4 \le 0$~\eqref{eq:L4} with $0/1$ residual.
 
