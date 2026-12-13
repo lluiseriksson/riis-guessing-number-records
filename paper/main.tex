@@ -55,7 +55,7 @@ an exact improvement of $\frac{7}{67988} \approx 1.0296 \times 10^{-4}$, certifi
 
 A complete exact $2^4 = 16$-subset ablation reveals an \emph{anti-greedy coupling phenomenon}: our new $13$-variable block (\texttt{orb12}, yielding an $8$-term non-Shannon lemma) is by far the weakest of the four blocks individually ($\frac{248}{37} \approx 6.702703$), yet substituting it for G\"urp\i nar's second block already breaks the record at the same $3$-block budget ($\gn(R^-) \le \frac{1586}{237} \approx 6.691983$), and coupling all four blocks exhibits strict four-way synergy. We further isolate a single $14$-variable $3$-step block achieving $\frac{2242}{335} \approx 6.692537$ alone.
 
-For Riis's directed ``Luthor'' graph $R^L$, we prove that G\"urp\i nar's second Copy-Lemma block is redundant by exhibiting a compact $109$-term single-block certificate for $\gn(R^L) \le \frac{359}{53}$ ($\betaIC(R^L) \ge \frac{171}{53}$), report a systematic barrier audit of the $\frac{359}{53}$ face across over $300$ Copy-Lemma extensions, and prove two exact single-Ingleton linear collapse theorems: a single singleton conditional Ingleton inequality suffices to prove $\gnlin(R^-) = \frac{20}{3}$ ($68$ terms) and $\gnlin(R^L) = \frac{27}{4} = \gn(R^S)$ ($67$ terms). Consequently, any separation $\gn(R^-) > \frac{20}{3}$ or non-reversibility $\gn(R^L) > \gn(R^S)$ requires strictly non-linear strategies. All main dual bounds, the exact primal zero-gap witness, and both automorphism groups are independently verified across four layers, culminating in a standalone pure-\texttt{Init} Lean~4.36.0 kernel formalization (\texttt{-DwarningAsError=true}, zero Mathlib, zero \texttt{sorryAx}, zero \texttt{Classical.choice}, zero \texttt{native\_decide}).
+For Riis's directed ``Luthor'' graph $R^L$, we prove that G\"urp\i nar's second Copy-Lemma block is redundant by exhibiting a $109$-term single-block certificate for $\gn(R^L) \le \frac{359}{53}$ ($\betaIC(R^L) \ge \frac{171}{53}$), report an empirical barrier audit of the $\frac{359}{53}$ face across over $300$ Copy-Lemma extensions, and prove two exact single-Ingleton linear collapse theorems: a single singleton conditional Ingleton inequality suffices to prove $\gnlin(R^-) = \frac{20}{3}$ ($68$ terms) and $\gnlin(R^L) = \frac{27}{4} = \gn(R^S)$ ($67$ terms). Consequently, any separation $\gn(R^-) > \frac{20}{3}$ or non-reversibility $\gn(R^L) > \gn(R^S)$ requires strictly non-linear strategies. All algebraic polymatroid bounds (from abstract \texttt{Polymatroid}, \texttt{BlockModel}, and \texttt{MasterModel} hypotheses), the exact primal witness feasibility, both automorphism groups, and the rational ordering chain are verified across four layers, culminating in a standalone pure-\texttt{Init} Lean~4.36.0 kernel formalization (\texttt{-DwarningAsError=true}, zero Mathlib, zero \texttt{sorryAx}, zero \texttt{Classical.choice}, zero \texttt{native\_decide}); the standard probabilistic reduction from winning strategies and Copy-Lemma existence to these algebraic hypotheses is proved in Proposition~\ref{prop:symmetrization}. Appendix~\ref{app:certs} prints both the complete $34$-term integer proof of the new lemma $L_4$ and the full $186$-orbit integer primal witness $4434\,h^*$.
 \end{abstract}
 
 \section{Introduction and Main Results}
@@ -82,9 +82,9 @@ Baber et al.~\cite{baber2017graph} also investigated Riis's network-reversibilit
 
 \subsection{Statement of Main Results}
 
-Our primary results improve the standing upper bound on $\gn(R^-)$ (and dual lower bound on $\betaIC(R^-)$), certify exact zero primal--dual gap, simplify the $R^L$ upper bound to a single Copy-Lemma block, and establish exact single-Ingleton linear collapse on both graphs. All theorems below are proved by explicit exact integer Farkas certificates and formally verified end-to-end in pure-\texttt{Init} Lean~4.36.0.
+Our primary results improve the best previously known upper bound on $\gn(R^-)$ (and dual lower bound on $\betaIC(R^-)$), certify exact zero primal--dual gap, simplify the $R^L$ upper bound to a single Copy-Lemma block, and establish exact single-Ingleton linear collapse on both graphs. All algebraic polymatroid derivations underlying the theorems below are backed by explicit exact integer Farkas certificates verified in pure-\texttt{Init} Lean~4.36.0, while the entropic bridge from guessing games and Copy-Lemma existence to the algebraic model is given in Proposition~\ref{prop:symmetrization}.
 
-\begin{theorem}[New World-Record Upper Bound on $R^-$]
+\begin{theorem}[Improved Upper Bound on $R^-$]
 \label{thm:Rminus-4block}
 The asymptotic guessing number of Riis's undirected $10$-vertex graph $R^-$ satisfies
 \[
@@ -106,9 +106,9 @@ By the exact duality~\eqref{eq:duality}, the asymptotic index coding broadcast r
 and the $3$-block certificate yields $\betaIC(R^-) \ge \frac{784}{237} \approx 3.3080168776$.
 \end{corollary}
 
-\begin{theorem}[Exact Zero Primal--Dual Gap]
+\begin{theorem}[Exact Zero Primal--Dual Gap on the $4$-Cut Cone]
 \label{thm:primal-zero-gap}
-There exists an explicit $\Aut(R^-)$-invariant rational polymatroid $h^* \in \frac{1}{4434}\ZZ_{\ge 0}^{186}$ satisfying all $1024$ symmetry constraints, unit bounds $h^*(\{v\}) \le 1$, sight equalities $h^*(\{v\} \cup N^-(v)) = h^*(N^-(v))$, all $10$ elemental monotonicity inequalities, all $11{,}520$ elemental submodularity inequalities, and exact equality $L_k(h^*) = 0$ on all four non-Shannon lemmas $L_1, L_2, L_3, L_4$ of Theorem~\ref{thm:Rminus-4block}, with $h^*(V) = \frac{29672}{4434} = \frac{14836}{2217}$. Hence $\frac{14836}{2217}$ is the exact sharp optimum of the $4$-block non-Shannon cone.
+There exists an explicit $\Aut(R^-)$-invariant rational polymatroid $h^* \in \frac{1}{4434}\ZZ_{\ge 0}^{186}$ (printed in full in Appendix~\ref{app:certs}) satisfying all $1024$ symmetry constraints, unit bounds $h^*(\{v\}) \le 1$, sight equalities $h^*(\{v\} \cup N^-(v)) = h^*(N^-(v))$, all $10$ elemental monotonicity inequalities, all $11{,}520$ elemental submodularity inequalities, and exact equality $L_k(h^*) = 0$ on all four non-Shannon lemmas $L_1, L_2, L_3, L_4$ of Theorem~\ref{thm:Rminus-4block}, with $h^*(V) = \frac{29672}{4434} = \frac{14836}{2217}$. Hence $\frac{14836}{2217}$ is the exact sharp optimum of the $4$-cut cone $\Gamma_{10}^{\Aut} \cap \{L_1, L_2, L_3, L_4 \le 0\}$. Moreover, because the full $4$-block Copy-Lemma cone $\mathcal{C}(B_1,B_2,B_3,B_4) \subseteq \Gamma_{10}^{\Aut} \cap \{L_1,L_2,L_3,L_4 \le 0\}$ attains the identical exact rational LP optimum $\frac{14836}{2217}$ (Table~\ref{tab:ablation}), the four explicit inequalities $L_1,\dots,L_4$ already capture the full strength of all four Copy-Lemma blocks simultaneously.
 \end{theorem}
 
 \begin{theorem}[Compact Single-Block Certificate on $R^L$]
@@ -230,7 +230,12 @@ Let $G = (V, E)$ be a directed sight graph with automorphism group $\Gamma = \Au
 \begin{proof}
 For~(i), independence across $g \in \Gamma$ gives $H_s(Y_A) = \sum_{g \in \Gamma} H_s(X^{(g)}_{g(A)}) = \sum_{g \in \Gamma} H_s(X_{g(A)})$; dividing by $\log_s(s^{|\Gamma|}) = |\Gamma|$ yields $h_Y(A) = \frac{1}{|\Gamma|} \sum_{g \in \Gamma} H_s(X_{g(A)})$. Since $g(V) = V$ and $g(\{v\} \cup N^-(v)) = \{g(v)\} \cup N^-(g(v))$ for every $g \in \Gamma$, we immediately obtain $h_Y(V) = H_s(X_V)$, $h_Y(\{v\}) \le 1$, $h_Y(\{v\} \cup N^-(v)) = h_Y(N^-(v))$, and $h_Y(g'(A)) = h_Y(A)$ by reindexing the sum over $\Gamma$.
 
-For~(ii), by the standard Copy Lemma~\cite{zhang1998characterization,dougherty2011non}, for any finite discrete random vector $Y$ and any sequence of conditional copy steps $B_k$, there exists a joint discrete distribution on $(Y, Z^{(k)})$ whose marginal on $Y$ equals the law of $Y$ and which satisfies every marginal-equivalence and conditional-independence equality of $B_k$. Because $h_Y$ is already $\Gamma$-invariant, the joint entropy function $h^{(k)}$ of $(Y, Z^{(k)})$ satisfies the exact algebraic hypotheses of a Copy-Lemma block model agreeing with $h_Y$ on all base subsets $A \subseteq V$, yielding $L_k(h_Y) \le 0$ for each $k$ independently. Statement~(iii) then follows immediately by taking the nonnegative linear combination of the master certificate evaluated at $h_Y$.
+For~(ii), fix $k \in \{1,\dots,K\}$ and let $B_k$ consist of copy steps $(Z_1 \mapsto Z_1' \text{ over } W_1), \dots, (Z_m \mapsto Z_m' \text{ over } W_m)$ applied sequentially starting from $U_0 = V$. By induction on $r = 1,\dots,m$, applying the standard Copy Lemma~\cite{zhang1998characterization,dougherty2011non} to the finite discrete random vector $U_{r-1}$ yields a joint discrete random vector $U_r = (U_{r-1}, Z_r')$ extending the law of $U_{r-1}$ such that:
+\begin{enumerate}[label=(\alph*),nosep]
+  \item $Z_r' \perp\!\!\!\perp U_{r-1} \mid W_r$, giving the conditional-independence entropy equality $H(A \cup B) + H(A \cap B) = H(A) + H(B)$ for $A = Z_r' \cup W_r$ and $B = U_{r-1}$ (where $A \cap B = W_r$);
+  \item $(Z_r', W_r) \stackrel{d}{=} (Z_r, W_r)$, so every subset $S \subseteq Z_r \cup W_r$ has the exact same entropy as its counterpart $\psi_r(S) \subseteq Z_r' \cup W_r$ obtained by swapping each variable in $Z_r$ with its copy in $Z_r'$.
+\end{enumerate}
+Crucially, within block $B_k$, three distinct kinds of subset-entropy identifications are used and remain strictly separated: (1)~$\Gamma$-invariance $h^{(k)}(g(A)) = h^{(k)}(A)$ is invoked \emph{exclusively on base subsets} $A \subseteq V$, where $h^{(k)}|_V = h_Y$ is already $\Gamma$-invariant by~(i) (automorphisms of $G$ are \emph{never} applied to copied variables outside $V$); (2)~copied-variable identifications use \emph{only} the marginal equality~(b) on subsets contained in $Z_r \cup W_r$ (which is valid for every $r$ because the marginal law of $U_r$ is preserved by all subsequent copy steps $r+1,\dots,m$); and (3)~base sight functional dependencies $h^{(k)}(N^-(v) \cup \{v\}) = h^{(k)}(N^-(v))$ propagate both to supersets via Lemma~\ref{lem:fd-closure} and to copied variables via~(b) whenever $\{v\} \cup N^-(v) \subseteq Z_r \cup W_r$. Every equivalence class used in our certificates is explicitly verified as a finite chain of these three atomic rewrites (\texttt{Aut} on $A \subseteq V$, \texttt{CopyEq} via~(b), and \texttt{FD} via Lemma~\ref{lem:fd-closure}). Hence $h^{(k)}$ satisfies all axioms of \texttt{BlockModel} agreeing with $h_Y$ on $2^V$, yielding $L_k(h_Y) \le 0$ for each $k$ independently without constructing any joint distribution coupling $Z^{(1)}, \dots, Z^{(K)}$ simultaneously. Statement~(iii) then follows immediately by taking the nonnegative linear combination of the master certificate evaluated at $h_Y$.
 \end{proof}
 
 \begin{lemma}[Functional-Dependency Closure from Polymatroid Axioms]
@@ -256,7 +261,7 @@ Rather than solving a single monolithic linear program coupling multiple Copy-Le
   \item \textbf{Sparse $\ell_1$-Minimum Exact Integer Proof Extraction.} Once the Benders loop converges to a sharp rational optimum, we take the binding active cuts $\{L_k\}$ and solve an $\ell_1$-norm-minimizing dual LP inside each block $B_k$ (and in the master) to extract a maximally sparse extreme-ray Farkas proof, followed by exact continued-fraction rational reconstruction and denominator clearing to obtain pure integer multipliers with \emph{exact} $0/1$ residual.
 \end{enumerate}
 
-This block-decomposed pipeline produced a remarkably compact total proof for Theorem~\ref{thm:Rminus-4block}: all four non-Shannon lemmas combined require just \textbf{$90$ elementary submodularity inequalities} and \textbf{$7$ conditional-independence equalities}, coupled by a \textbf{$158$-term} Master certificate ($146$ submodularity, $1$ monotonicity, $3$ unit bounds, $4$ lemma invocations, and $4$ sight/empty equalities)---just \textbf{$255$ total terms} in all!
+This block-decomposed pipeline produces a compact total proof for Theorem~\ref{thm:Rminus-4block}: all four non-Shannon lemmas combined require $90$ elementary submodularity inequalities and $7$ conditional-independence equalities, coupled by a $158$-term Master certificate comprising $146$ submodularity inequalities, $1$ monotonicity inequality, $3$ unit bounds, $4$ lemma invocations, and $4$ sight/empty equalities ($146 + 1 + 3 + 4 + 4 = 158$), for $255$ total terms overall. Similarly, the $3$-block Master totals $124 + 1 + 3 + 3 + 4 = 135$ terms, the single-block $R^L$ Master totals $49 + 1 + 3 + 2 + 4 = 59$ terms ($109$ terms including its two $7$-term lemmas), and the $R^-$ and $R^L$ single-Ingleton Masters total $60 + 0 + 3 + 1 + 4 = 68$ and $58 + 1 + 3 + 1 + 4 = 67$ terms, respectively (Table~\ref{tab:blocks}).
 
 \subsection{The Four Explicit Non-Shannon Lemmas on \texorpdfstring{$R^-$}{R-}}
 
@@ -283,8 +288,8 @@ The four exact integer non-Shannon inequalities certified by $B_1, B_2, B_3, B_4
   & + 14H(123689) - 18H(124689) - 11H(1345689) \;\le\; 0. \label{eq:L4}
 \end{align}
 
-\begin{remark}[Remarkable Support Containment of $L_4$]
-Every single one of the $8$ orbit terms in $L_4$~\eqref{eq:L4} appears among the $9$ orbit terms of $L_2$~\eqref{eq:L2}---the support of $L_4$ is a \emph{strict subset} of the support of $L_2$ (omitting only $H(1345789)$), with coefficients summing to $-10+6+10+4+5+14-18-11 = 0$! Yet $L_4$ cuts a strictly distinct facet of the $4$-block cone: as Table~\ref{tab:ablation} demonstrates, $L_4$ and $L_2$ are mutually non-redundant when coupled with $\{L_1, L_3\}$.
+\begin{remark}[Support Containment of $L_4$]
+Every one of the $8$ orbit terms in $L_4$~\eqref{eq:L4} appears among the $9$ orbit terms of $L_2$~\eqref{eq:L2}: the support of $L_4$ is a strict subset of the support of $L_2$ (omitting only $H(1345789)$), with coefficients summing to $-10+6+10+4+5+14-18-11 = 0$. Nevertheless, $L_4$ cuts a strictly distinct facet of the $4$-block cone: as Table~\ref{tab:ablation} shows, $L_4$ and $L_2$ are mutually non-redundant when coupled with $\{L_1, L_3\}$. The complete $34$-term exact integer Copy-Lemma proof of $L_4$ is printed in Appendix~\ref{app:certs}.
 \end{remark}
 
 Table~\ref{tab:blocks} summarizes the exact certificate complexity of every Copy-Lemma block and master proof across both $R^-$ and $R^L$. In the $4$-block Master certificate on $R^-$, the four lemmas enter with exact integer weights $(150, 36, 88, 9)$, unit bounds on the three vertex orbits enter with weights $(6136, 11936, 11600)$ summing to $29672$, and the objective coefficient on $H(V)$ is $4434$, giving $4434\,H(V) \le 29672$, which divides cleanly by $2$ to yield $2217\,H(V) \le 14836$. In the $3$-block certificate $\{L_1, L_3, L_4\}$, the lemmas enter with weights $(18, 8, 3)$ and unit bounds $(656, 1276, 1240)$ sum to $3172$ against $474\,H(V)$, dividing by $2$ to give $237\,H(V) \le 1586$.
@@ -352,7 +357,7 @@ Table~\ref{tab:ablation} exposes three striking structural phenomena relevant to
 
 \subsection{Exact Zero Primal--Dual Gap Witness (Proof of Theorem~\ref{thm:primal-zero-gap})}
 
-To confirm that $\frac{14836}{2217}$ is not merely an upper bound but the \emph{exact sharp optimum} of the $4$-block non-Shannon cone $\Gamma_{10}^{\Aut} \cap \{L_1, L_2, L_3, L_4 \le 0\}$, we extracted and scaled the exact primal vertex $h^* \in \frac{1}{4434}\ZZ_{\ge 0}^{186}$ (stored in \texttt{certificates/R\_minus\_14836\_2217\_primal.json} and embedded verbatim in Lean as \texttt{primal\_RMinus\_tree}). Its integer values $4434\,h^*$ satisfy:
+To confirm that $\frac{14836}{2217}$ is the exact sharp optimum of the $4$-cut cone $\Gamma_{10}^{\Aut} \cap \{L_1, L_2, L_3, L_4 \le 0\}$---and, combined with Table~\ref{tab:ablation}, matches the full $4$-block Copy-Lemma cone optimum---we extracted and scaled the exact primal vertex $h^* \in \frac{1}{4434}\ZZ_{\ge 0}^{186}$ (printed in full in Appendix~\ref{app:certs}, archived in the repository's \texttt{certificates/} directory, and embedded in Lean as \texttt{primal\_RMinus\_tree}). Its integer values $4434\,h^*$ satisfy:
 \begin{itemize}[nosep]
   \item $4434\,h^*(\emptyset) = 0$, $4434\,h^*(\{v\}) = 4434$ for every vertex $v \in V$, and $4434\,h^*(V) = 29672$, giving $h^*(V) = \frac{29672}{4434} = \frac{14836}{2217}$;
   \item exact $\Aut(R^-)$-invariance across all $1024$ subsets, exact sight equality $h^*(\{v\} \cup N^-(v)) = h^*(N^-(v))$ for all $10$ vertices, all $10$ elemental monotonicity inequalities, and all $\binom{10}{2} 2^8 = 11{,}520$ elemental submodularity inequalities;
@@ -392,7 +397,7 @@ A linear guessing strategy (or linear index code) over a finite field induces a 
   h(A) + h(B) + h(C \cup D) &+ h(A \cup B \cup C) + h(A \cup B \cup D) \\
   &\le\; h(A \cup B) + h(A \cup C) + h(A \cup D) + h(B \cup C) + h(B \cup D).
 \end{align*}
-Remarkably, collapsing the entire linear cone on $R^-$ from $\frac{114}{17}$ down to its exact fractional clique cover lower bound $\frac{20}{3}$ requires \emph{only one single} Ingleton instance! Choosing
+Collapsing the entire linear cone on $R^-$ from $\frac{114}{17}$ down to its exact fractional clique cover lower bound $\frac{20}{3}$ requires only a single Ingleton instance. Choosing
 \[
   A = \{2\} \cup E^-,\quad B = \{6\} \cup E^-,\quad C = \{1\} \cup E^-,\quad D = \{7\} \cup E^-,
   \qquad E^- = \{3,4,5,8,9,10\},
@@ -470,6 +475,102 @@ All exact integer certificates, the pure-stdlib zero-float verifier, the $26$-te
 \begin{center}
   \url{https://github.com/lluiseriksson/riis-guessing-number-records}
 \end{center}
+
+\appendix
+\section{Complete Proof of \texorpdfstring{$L_4$}{L4} and Full 186-Orbit Primal Witness}
+\label{app:certs}
+
+To make the primary new certificates directly inspectable within the manuscript itself, we print (i)~the complete $34$-term exact integer Copy-Lemma derivation of our new $8$-term non-Shannon lemma $L_4$~\eqref{eq:L4} on block $B_4$ (\texttt{orb12}: $1$-based copy steps $([2,4]\mid[10])$ to $(11,12)$ and $([7]\mid[4,12,10])$ to $13$, with $\text{scale } D=1$), and (ii)~the complete $186$-orbit exact integer primal witness $4434\,h^*$ certifying Theorem~\ref{thm:primal-zero-gap}.
+
+\subsection{Exact 34-Term Integer Copy-Lemma Proof of \texorpdfstring{$L_4$}{L4}}
+
+In block $B_4$ ($13$ variables), summing the $32$ weighted elemental submodularity inequalities in Table~\ref{tab:L4proof} (where $I(X_i; X_j \mid S) = H(S \cup \{i\}) + H(S \cup \{j\}) - H(S \cup \{i,j\}) - H(S) \ge 0$, written in $1$-based indices) together with the two conditional-independence equalities
+\begin{align*}
+  12\Big[&H(1,3,5,6,7,8,9,11,12) + H(1,\dots,10) \\
+        &- H(1,\dots,12) - H(1,3,5,6,7,8,9)\Big] = 0,\\
+  4\Big[&H(1,2,3,5,6,8,9,11,13) + H(1,\dots,12) \\
+       &- H(1,\dots,13) - H(1,2,3,5,6,8,9,11)\Big] = 0,
+\end{align*}
+and collapsing equivalent subset entropies via atomic $\Aut(R^-)$ (base subsets only), sight functional-dependency closure (Lemma~\ref{lem:fd-closure}), and Copy-Lemma marginal equalities yields exact algebraic cancellation to $-L_4 \ge 0$, i.e., $L_4 \le 0$~\eqref{eq:L4} with $0/1$ residual.
+
+\begin{table}[ht]
+\centering
+\caption{All $32$ weighted elemental submodularity terms in the exact integer proof of $L_4$ (\texttt{orb12}, $1$-based variables $1,\dots,13$).}
+\label{tab:L4proof}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}rlrl@{}}
+\toprule
+Wt. & Elemental Submodularity Inequality & Wt. & Elemental Submodularity Inequality \\
+\midrule
+$2$ & $I(X_{2}; X_{10} \mid 1,3,4,6,8,9,11) \ge 0$ & $1$ & $I(X_{7}; X_{13} \mid 1,3,5,6,8,11,12) \ge 0$ \\
+$1$ & $I(X_{2}; X_{10} \mid 1,3,4,6,8,9,13) \ge 0$ & $2$ & $I(X_{10}; X_{11} \mid 1,3,5,6,8,9) \ge 0$ \\
+$4$ & $I(X_{2}; X_{11} \mid 1,3,5,6,8,9) \ge 0$ & $2$ & $I(X_{10}; X_{11} \mid 1,3,6,7,8,9) \ge 0$ \\
+$2$ & $I(X_{2}; X_{11} \mid 1,3,6,7,8,9) \ge 0$ & $3$ & $I(X_{10}; X_{11} \mid 1,3,4,6,7,8,9) \ge 0$ \\
+$1$ & $I(X_{2}; X_{12} \mid 1,3,6,8,9,10,13) \ge 0$ & $1$ & $I(X_{10}; X_{11} \mid 1,3,5,7,8,9,12,13) \ge 0$ \\
+$2$ & $I(X_{4}; X_{7} \mid 1,3,6,8,9,11) \ge 0$ & $10$ & $I(X_{10}; X_{12} \mid 1,3,5,6,7,8,11) \ge 0$ \\
+$1$ & $I(X_{4}; X_{7} \mid 1,3,6,8,9,11,13) \ge 0$ & $1$ & $I(X_{10}; X_{12} \mid 1,3,6,8,9,13) \ge 0$ \\
+$4$ & $I(X_{4}; X_{11} \mid 1,2,3,5,6,7,8) \ge 0$ & $1$ & $I(X_{10}; X_{12} \mid 1,3,6,7,8,9,11,13) \ge 0$ \\
+$2$ & $I(X_{4}; X_{11} \mid 1,2,3,6,8,9) \ge 0$ & $1$ & $I(X_{10}; X_{13} \mid 1,3,5,6,8,9) \ge 0$ \\
+$1$ & $I(X_{4}; X_{11} \mid 1,3,6,8,9,13) \ge 0$ & $2$ & $I(X_{10}; X_{13} \mid 1,2,3,6,8,9,11) \ge 0$ \\
+$1$ & $I(X_{4}; X_{11} \mid 1,2,3,6,8,9,10,13) \ge 0$ & $1$ & $I(X_{10}; X_{13} \mid 1,4,6,7,8,9,11,12) \ge 0$ \\
+$1$ & $I(X_{4}; X_{13} \mid 1,2,3,6,8,9) \ge 0$ & $1$ & $I(X_{11}; X_{13} \mid 1,3,5,7,8,9,12) \ge 0$ \\
+$1$ & $I(X_{4}; X_{13} \mid 1,2,3,6,8,9,10,12) \ge 0$ & $1$ & $I(X_{12}; X_{13} \mid 1,3,5,6,8,9) \ge 0$ \\
+$1$ & $I(X_{5}; X_{10} \mid 1,3,6,7,8,9,12) \ge 0$ & $1$ & $I(X_{12}; X_{13} \mid 2,3,4,5,6,7,8,11) \ge 0$ \\
+$1$ & $I(X_{5}; X_{10} \mid 1,6,7,8,9,11,12,13) \ge 0$ & $1$ & $I(X_{12}; X_{13} \mid 1,3,6,8,9,11) \ge 0$ \\
+$1$ & $I(X_{5}; X_{11} \mid 1,3,6,8,9,12,13) \ge 0$ & $1$ & $I(X_{12}; X_{13} \mid 1,3,4,6,7,8,9,11) \ge 0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Complete 186-Orbit Integer Primal Witness \texorpdfstring{$4434\,h^*$}{4434 h*}}
+
+Table~\ref{tab:primal} lists all $186$ orbit values $4434\,h^*(m) \in \ZZ_{\ge 0}$ of the exact primal polymatroid witnessing Theorem~\ref{thm:primal-zero-gap}. Each entry $(o, m, v)$ gives the orbit index $o \in \{0,\dots,185\}$, its lexicographically minimal $10$-bit subset mask $m = \sum_{j \in S} 2^{j-1} \in \{0,\dots,1023\}$ (with $1$-based vertex $j$ at bit $j-1$), and the scaled integer entropy $v = 4434\,h^*(S)$.
+
+\begin{table}[ht]
+\centering
+\caption{Complete $186$-orbit exact integer primal witness $4434\,h^*$ on $R^-$ ($h^*(V) = \frac{29672}{4434} = \frac{14836}{2217}$, $L_k(h^*)=0$ for $k=1,2,3,4$).}
+\label{tab:primal}
+\tiny
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}rrr|rrr|rrr|rrr|rrr|rrr@{}}
+\toprule
+$o$ & $m$ & $4434h^*$ & $o$ & $m$ & $4434h^*$ & $o$ & $m$ & $4434h^*$ & $o$ & $m$ & $4434h^*$ & $o$ & $m$ & $4434h^*$ & $o$ & $m$ & $4434h^*$ \\
+\midrule
+0 & 0 & 0 & 31 & 54 & 17736 & 62 & 158 & 21487 & 93 & 270 & 16656 & 124 & 335 & 23767 & 155 & 443 & 27936 \\
+1 & 1 & 4434 & 32 & 55 & 21208 & 63 & 159 & 24438 & 94 & 271 & 19741 & 125 & 346 & 22170 & 156 & 445 & 26200 \\
+2 & 2 & 4434 & 33 & 56 & 13302 & 64 & 165 & 17736 & 95 & 274 & 13302 & 126 & 347 & 25642 & 157 & 446 & 25921 \\
+3 & 3 & 8868 & 34 & 57 & 16928 & 65 & 166 & 17736 & 96 & 275 & 17736 & 127 & 348 & 22170 & 158 & 447 & 27936 \\
+4 & 4 & 4434 & 35 & 58 & 17736 & 66 & 167 & 21770 & 97 & 276 & 13302 & 128 & 349 & 25521 & 159 & 474 & 26604 \\
+5 & 5 & 8868 & 36 & 59 & 21362 & 67 & 170 & 17736 & 98 & 277 & 17736 & 129 & 350 & 25524 & 160 & 475 & 29672 \\
+6 & 6 & 8868 & 37 & 60 & 17736 & 68 & 171 & 22170 & 99 & 278 & 16656 & 130 & 351 & 27243 & 161 & 477 & 28682 \\
+7 & 7 & 12902 & 38 & 61 & 20679 & 69 & 173 & 20804 & 100 & 279 & 20424 & 131 & 366 & 25524 & 162 & 478 & 28407 \\
+8 & 10 & 8868 & 39 & 62 & 22170 & 70 & 174 & 21487 & 101 & 281 & 17336 & 132 & 367 & 27518 & 163 & 479 & 29672 \\
+9 & 11 & 13302 & 40 & 63 & 24349 & 71 & 175 & 24838 & 102 & 282 & 17736 & 133 & 382 & 28508 & 164 & 495 & 28682 \\
+10 & 12 & 8868 & 41 & 108 & 17736 & 72 & 182 & 22170 & 103 & 283 & 21770 & 134 & 383 & 28508 & 165 & 510 & 29672 \\
+11 & 13 & 12619 & 42 & 109 & 20804 & 73 & 183 & 25642 & 104 & 284 & 17736 & 135 & 387 & 17736 & 166 & 511 & 29672 \\
+12 & 14 & 13302 & 43 & 110 & 22170 & 74 & 184 & 17736 & 105 & 285 & 21087 & 136 & 391 & 19678 & 167 & 786 & 17736 \\
+13 & 15 & 16653 & 44 & 111 & 24430 & 75 & 185 & 21362 & 106 & 286 & 21090 & 137 & 395 & 22170 & 168 & 787 & 22170 \\
+14 & 18 & 8868 & 45 & 126 & 26604 & 76 & 186 & 22170 & 107 & 287 & 23775 & 138 & 399 & 22170 & 169 & 790 & 21090 \\
+15 & 19 & 13302 & 46 & 127 & 26604 & 77 & 187 & 25796 & 108 & 294 & 16656 & 139 & 402 & 17736 & 170 & 791 & 24656 \\
+16 & 22 & 13302 & 47 & 129 & 8868 & 78 & 188 & 21487 & 109 & 295 & 20424 & 140 & 403 & 22170 & 171 & 798 & 24444 \\
+17 & 23 & 17336 & 48 & 130 & 8868 & 79 & 189 & 24430 & 110 & 298 & 17736 & 141 & 405 & 21770 & 172 & 799 & 26459 \\
+18 & 30 & 17736 & 49 & 131 & 13302 & 80 & 190 & 25921 & 111 & 299 & 22170 & 142 & 406 & 20222 & 173 & 822 & 24074 \\
+19 & 31 & 20687 & 50 & 133 & 13302 & 81 & 191 & 27936 & 112 & 302 & 21090 & 143 & 407 & 23910 & 174 & 823 & 27142 \\
+20 & 36 & 8868 & 51 & 134 & 13302 & 82 & 237 & 23872 & 113 & 303 & 24175 & 144 & 410 & 22170 & 175 & 827 & 26604 \\
+21 & 37 & 13302 & 52 & 135 & 17336 & 83 & 238 & 25238 & 114 & 310 & 19640 & 145 & 411 & 26204 & 176 & 830 & 27058 \\
+22 & 38 & 13302 & 53 & 138 & 13302 & 84 & 239 & 27498 & 115 & 311 & 23112 & 146 & 413 & 24438 & 177 & 831 & 28407 \\
+23 & 39 & 17336 & 54 & 139 & 17736 & 85 & 254 & 29672 & 116 & 313 & 20016 & 147 & 414 & 23973 & 178 & 894 & 29672 \\
+24 & 41 & 13302 & 55 & 141 & 16370 & 86 & 255 & 29672 & 117 & 314 & 21090 & 148 & 415 & 26204 & 179 & 895 & 29672 \\
+25 & 42 & 13302 & 56 & 142 & 17053 & 87 & 258 & 8868 & 118 & 315 & 24450 & 149 & 423 & 23704 & 180 & 915 & 26230 \\
+26 & 43 & 17736 & 57 & 143 & 20404 & 88 & 259 & 13302 & 119 & 316 & 21090 & 150 & 427 & 26196 & 181 & 919 & 27970 \\
+27 & 44 & 13302 & 58 & 146 & 13302 & 89 & 262 & 12222 & 120 & 317 & 23767 & 151 & 431 & 26196 & 182 & 927 & 27970 \\
+28 & 45 & 17053 & 59 & 147 & 17736 & 90 & 263 & 15990 & 121 & 318 & 24074 & 152 & 438 & 22170 & 183 & 951 & 29672 \\
+29 & 46 & 17736 & 60 & 150 & 17736 & 91 & 266 & 13302 & 122 & 319 & 26253 & 153 & 439 & 25642 & 184 & 959 & 29672 \\
+30 & 47 & 21087 & 61 & 151 & 21770 & 92 & 267 & 17736 & 123 & 331 & 21770 & 154 & 442 & 24656 & 185 & 1023 & 29672 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 {\raggedright
 \begin{thebibliography}{99}
